@@ -1,0 +1,160 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  // Add Global styles here regardless of theme
+  :root {
+    --radius: 0.5rem;
+
+    // Greyscale Colors
+    --color-greyscale-900: hsl(221, 39%, 11%);
+    --color-greyscale-800: hsl(215, 28%, 17%);
+    --color-greyscale-700: hsl(217, 19%, 24%);
+    --color-greyscale-600: hsl(216, 13%, 47%);
+    --color-greyscale-500: hsl(214, 20%, 69%);
+    --color-greyscale-400: hsl(211, 25%, 84%);
+    --color-greyscale-300: hsl(216, 7%, 92%);
+    --color-greyscale-200: hsl(220, 13%, 95%);
+    --color-greyscale-100: hsl(0, 0%, 97%);
+    --color-greyscale-50: hsl(0, 0%, 98%);
+    --color-pure-white: hsl(0, 0%, 100%);
+
+    // Alert Colors
+    --color-alert-success-dark: hsla(151, 87%, 34%);
+    --color-alert-success-base: hsl(151, 87%, 37%);
+    --color-alert-success-light: hsl(151, 50%, 56%);
+
+    --color-alert-warning-dark: hsl(47, 80%, 51%);
+    --color-alert-warning-base: hsl(47, 100%, 57%);
+    --color-alert-warning-light: hsl(47, 100%, 70%);
+
+    --color-alert-error-dark: hsl(352, 69%, 45%);
+    --color-alert-error-base: hsl(358, 74%, 54%);
+    --color-alert-error-light: hsl(3, 100%, 96%);
+
+    // Secondary Color
+    // These colors are the seconday colors according to
+    // the styleguide, but they are not being used as a
+    // secondary color in the design system
+    --color-yellow: hsl(47, 100%, 57%);
+    --color-yellow-400: hsl(47, 100%, 70%);
+    --color-yellow-300: hsl(47, 100%, 83%);
+    --color-yellow-200: hsl(48, 100%, 91%);
+    --color-yellow-100: hsl(46, 100%, 96%);
+
+    // Additional Colors
+    --color-orange: hsl(25, 99%, 64%);
+    --color-blue: hsl(217, 85%, 56%);
+    --color-portage: hsl(256, 100%, 69%);
+  }
+
+  // Default light theme
+  :root {
+    --color-background: var(--color-greyscale-50);
+    --color-forground: var(--color-greyscale-900);
+
+    --color-primary: hsl(158, 61%, 40%);
+    --color-primary-400: hsl(158, 61%, 40%);
+    --color-primary-300: hsl(151, 50%, 68%);
+    --color-primary-200: hsl(151, 51%, 87%);
+    --color-primary-100: hsl(150, 50%, 94%);
+    --color-primary-foreground: var(--color-pure-white);
+
+    --color-secondary: var(--color-greyscale-900);
+    --color-secondary-foreground: var(--color-pure-white);
+
+    --color-card: var(--color-pure-white);
+    --color-card-foreground: var(--color-greyscale-900);
+
+    --color-popover: var(--color-pure-white);
+    --color-popover-foreground: var(--color-greyscale-900);
+
+    --color-muted: hsl(240, 4.8%, 95.9%);
+    --color-muted-foreground: hsl(240, 3.8%, 46.1%);
+
+    --color-accent: hsl(240, 4.8%, 95.9%);
+    --color-accent-foreground: hsl(240, 5.9%, 10%);
+
+    --color-destructive: hsl(0, 84.2%, 60.2%);
+    --color-destructive-foreground: hsl(0, 0%, 98%);
+
+    --color-border: hsl(240, 5.9%, 90%);
+    --color-input: hsl(240, 5.9%, 90%);
+    --color-ring: hsl(240, 10%, 3.9%);
+
+    --color-chart-1: hsl(221.2, 83.2%, 53.3%);
+    --color-chart-2: hsl(212, 95%, 68%);
+    --color-chart-3: hsl(216, 92%, 60%);
+    --color-chart-4: hsl(210, 98%, 78%);
+    --color-chart-5: hsl(212, 97%, 87%);
+  }
+
+  // Dark theme
+  [data-theme='dark'] {
+    --color-background: var(--color-greyscale-900);
+    --color-forground: var(--color-pure-white);
+
+    --color-primary: hsl(158, 61%, 40%);
+    --color-primary-400: hsl(158, 61%, 40%);
+    --color-primary-300: hsl(151, 50%, 68%);
+    --color-primary-200: hsl(151, 51%, 87%);
+    --color-primary-100: hsl(150, 50%, 94%);
+    --color-primary-foreground: var(--color-pure-white);
+
+    --color-secondary: var(--color-pure-white);
+    --color-secondary-foreground: var(--color-greyscale-900);
+
+    --color-card: var(--color-greyscale-900);
+    --color-card-foreground: var(--color-pure-white);
+
+    --color-popover: var(--color-greyscale-900);
+    --color-popover-foreground: var(--color-pure-white);
+
+    --color-muted: hsl(240, 3.7%, 15.9%);
+    --color-muted-foreground: hsl(240, 5%, 64.9%);
+
+    --color-accent: hsl(240, 3.7%, 15.9%);
+    --color-accent-foreground: hsl(0, 0%, 98%);
+
+    --color-destructive: hsl(0, 62.8%, 30.6%);
+    --color-destructive-foreground: hsl(0, 0%, 98%);
+
+    --color-border: hsl(240, 3.7%, 15.9%);
+    --color-input: hsl(240, 3.7%, 15.9%);
+    --color-ring: hsl(240, 4.9%, 83.9%);
+
+    --color-chart-1: hsl(220, 70%, 50%);
+    --color-chart-2: hsl(160, 60%, 45%);
+    --color-chart-3: hsl(30, 80%, 55%);
+    --color-chart-4: hsl(280, 65%, 60%);
+    --color-chart-5: hsl(340, 75%, 55%);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+}
+
+/* Hide scrollbar but allow scroll */
+.scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

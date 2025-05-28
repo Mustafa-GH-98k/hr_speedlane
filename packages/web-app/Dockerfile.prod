@@ -1,0 +1,34 @@
+# Stage 1: Build the Next.js application
+FROM node:23-alpine3.20 AS builder
+
+WORKDIR /usr/src/app
+
+# Copy root package files
+COPY package.json package-lock.json ./
+
+# Copy web-app package files
+COPY packages/web-app/. packages/web-app/.
+
+# Install dependencies (using npm workspaces)
+RUN npm install
+
+WORKDIR /usr/src/app/packages/web-app
+
+# Build the Next.js application
+RUN npm run build
+
+# Stage 2: Production stage
+FROM node:23-alpine3.20 AS production
+
+WORKDIR /usr/src/app/packages/web-app
+
+# Copy only the necessary files from the build stage
+COPY --from=builder /usr/src/app/packages/web-app/node_modules ./packages/web-app/node_modules
+COPY --from=builder /usr/src/app/packages/web-app/.next ./packages/web-app/.next
+COPY --from=builder /usr/src/app/packages/web-app/package.json ./packages/web-app/
+
+# Expose the port on which the app runs (usually 3000 for Next.js)
+EXPOSE 3000
+
+# Command to run the application
+CMD ["npm", "start"]

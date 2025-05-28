@@ -1,0 +1,39 @@
+import { Manrope } from 'next/font/google';
+
+import Layout from '@/components/global/nav-layout';
+import { AuthProvider } from '@/contexts/auth-context';
+import { ThemeProvider } from '@/contexts/theme-context';
+import { cn } from '@/lib/utils';
+
+import '@/styles/globals.scss';
+
+const manrope = Manrope({
+  weight: ['200', '300', '400', '500', '600', '700', '800'],
+  subsets: ['latin'],
+  variable: '--font-manrope',
+});
+
+type RootLayoutPropTypes = {
+  children: React.ReactNode;
+};
+
+const RootLayout = ({ children }: Readonly<RootLayoutPropTypes>) => {
+  return (
+    <html lang='en'>
+      <body
+        className={cn(
+          'min-h-screen bg-background antialiased',
+          manrope.className,
+        )}
+      >
+        <AuthProvider>
+          <ThemeProvider>
+            <Layout>{children}</Layout>
+          </ThemeProvider>
+        </AuthProvider>
+      </body>
+    </html>
+  );
+};
+
+export default RootLayout;

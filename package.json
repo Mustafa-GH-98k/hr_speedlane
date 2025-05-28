@@ -1,0 +1,21 @@
+{
+  "name": "hr",
+  "version": "1.0.0",
+  "description": "A modern HR management system designed to streamline human resource operations.",
+  "private": true,
+  "main": "index.js",
+  "devDependencies": {
+    "husky": "^9.1.2"
+  },
+  "scripts": {
+    "start": "sh ./start.sh",
+    "format": " sh ./format.sh",
+    "seed": " sh ./seed.sh",
+    "test": " sh ./test.sh"
+  },
+  "author": "Alexi Akl",
+  "license": "ISC",
+  "workspaces": [
+    "packages/*"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "extends": ["next/core-web-vitals", "plugin:storybook/recommended"],
+  "ignorePatterns": ["/storybook-static"],
+  "plugins": ["simple-import-sort", "unused-imports"],
+  "rules": {
+    "simple-import-sort/imports": [
+      "warn",
+      {
+        "groups": [
+          // Keep 'use client' at the top
+          ["^['\"]use client['\"]"],
+          // Packages sorted alphabetically
+          ["^[a-z]", "^@"],
+          // Packages starting with `~`
+          ["^~"],
+          // Side effect imports
+          ["^\\u0000"],
+          // Absolute imports starting with `@/`
+          ["^@/"],
+          // Parent imports starting with `../`
+          ["^\\.\\.(?!/?$)", "^\\.\\./?$"],
+          // Relative imports starting with `./`
+          ["^\\./(?=.*/)(?!/?$)", "^\\.(?!/?$)", "^\\./?$"],
+          // Style imports
+          ["^.+\\.s?css$"]
+        ]
+      }
+    ],
+    "padding-line-between-statements": [
+      "warn",
+      {
+        "blankLine": "always",
+        "prev": "directive",
+        "next": "import"
+      }
+    ],
+    "unused-imports/no-unused-imports": "warn"
+  }
+}

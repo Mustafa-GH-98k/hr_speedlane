@@ -1,0 +1,19 @@
+cd ./packages/db-api
+npm run format:check
+npm run lint:check
+
+cd ../web-app
+npm run format:check
+npm run lint:check
+
+cd ../jobs
+npm run format:check
+npm run lint:check
+
+cd ../..
+if git diff --cached --name-only | grep -q '^packages/db-api/'; then
+echo "Changes detected in 'packages/db-api', running tests..."
+npm run test db-api
+else
+echo "No changes in 'packages/db-api', skipping tests."
+fi
