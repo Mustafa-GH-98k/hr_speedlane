@@ -6,11 +6,20 @@ WORKDIR /usr/src/app
 # Copy root package files
 COPY package.json package-lock.json ./
 
-# Copy web-app package files
-COPY packages/web-app/. packages/web-app/.
+# Copy web-app package file for workspace
+COPY packages/web-app/package.json packages/web-app/
+# Copy lib package file for workspace
+COPY packages/lib/package.json packages/lib/
 
 # Install dependencies (using npm workspaces)
 RUN npm install
+
+# Now copy the actual source code
+COPY packages/lib/. packages/lib/.
+COPY packages/web-app/. packages/web-app/.
+
+# Build lib package first
+RUN npm run build -w @scarlet/lib
 
 WORKDIR /usr/src/app/packages/web-app
 

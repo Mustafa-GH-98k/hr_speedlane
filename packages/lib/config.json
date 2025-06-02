@@ -1,0 +1,6 @@
+{
+  "modelPropertyNaming": "camelCase",
+  "supportsES6": true,
+  "useSingleRequestParameter": true,
+  "useInterfaces": true
+}

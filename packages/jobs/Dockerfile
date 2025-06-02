@@ -7,31 +7,35 @@ WORKDIR /usr/src/app
 # Copy root package files
 COPY package.json package-lock.json ./
 
-# Copy jobs package files
-COPY packages/jobs/. packages/jobs/.
+# Copy jobs package file for workspace
+COPY packages/jobs/package.json packages/jobs/
+# Copy lib package file for workspace
+COPY packages/lib/package.json packages/lib/
 
 # Install dependencies (using npm workspaces)
 RUN npm install
 
+# Now copy the actual source code
+COPY packages/lib/. packages/lib/.
+COPY packages/jobs/. packages/jobs/.
+
+# Build lib package first
+RUN npm run build -w @scarlet/lib
+
 # Set working directory to jobs
 WORKDIR /usr/src/app/packages/jobs
 
-##############
-# SETUP PRISMA
-##############
+# Wait for DB
 RUN chmod +x ./wait-for-postgres.sh
 
-RUN apk update && \
-    apk add postgresql-client
+# Install PostgreSQL client
+RUN apk update && apk add postgresql-client
 
-RUN apk add dos2unix && \
-    dos2unix ./wait-for-postgres.sh
-##############
-# END OF SETUP PRISMA
-##############
+# Convert wait-for-postgres.sh to Unix format
+RUN apk add dos2unix && dos2unix ./wait-for-postgres.sh
 
 # Build TypeScript code (assuming you have TypeScript as a dev dependency)
 RUN npm run build
 
 # Command to run the application
-CMD sh ./wait-for-postgres.sh && npm run dev
+CMD sh ./wait-for-postgres.sh && npx prisma generate && npm run dev
