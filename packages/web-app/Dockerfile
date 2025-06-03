@@ -19,7 +19,7 @@ COPY packages/lib/. packages/lib/.
 COPY packages/web-app/. packages/web-app/.
 
 # Build lib package first
-RUN npm run build -w @scarlet/lib
+RUN npm run build -w @alexihr/lib
 
 WORKDIR /usr/src/app/packages/web-app
 

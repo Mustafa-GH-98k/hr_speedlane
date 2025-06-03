@@ -1,8 +1,8 @@
 /* tslint:disable */
 /* eslint-disable */
 /**
- * Scarlet API,
- * The Scarlet API is a RESTful API that provides access to the Scarlet database.  API possible responses: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status#client_error_responses  Informational responses (100 - 199)  Successful responses (200 - 299)  Redirection messages (300 - 399)  Client error responses (400 - 499)  Server error responses (500 - 599) 
+ * HR API,
+ * The HR API is a RESTful API that provides access to the database.  API possible responses: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status#client_error_responses  Informational responses (100 - 199)  Successful responses (200 - 299)  Redirection messages (300 - 399)  Client error responses (400 - 499)  Server error responses (500 - 599) 
  *
  * The version of the OpenAPI document: apiVersion,
  * 

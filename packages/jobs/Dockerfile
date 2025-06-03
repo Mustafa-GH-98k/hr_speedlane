@@ -20,7 +20,7 @@ COPY packages/lib/. packages/lib/.
 COPY packages/jobs/. packages/jobs/.
 
 # Build lib package first
-RUN npm run build -w @scarlet/lib
+RUN npm run build -w @alexihr/lib
 
 # Set working directory to jobs
 WORKDIR /usr/src/app/packages/jobs
@@ -35,7 +35,8 @@ RUN apk update && apk add postgresql-client
 RUN apk add dos2unix && dos2unix ./wait-for-postgres.sh
 
 # Build TypeScript code (assuming you have TypeScript as a dev dependency)
+RUN npx prisma generate
 RUN npm run build
 
 # Command to run the application
-CMD sh ./wait-for-postgres.sh && npx prisma generate && npm run dev
+CMD sh ./wait-for-postgres.sh && npm run dev

@@ -1,4 +1,3 @@
-
 generator client {
   provider        = "prisma-client-js"
   binaryTargets   = ["native", "linux-arm64-openssl-1.1.x", "linux-musl-arm64-openssl-3.0.x", "linux-arm64-openssl-3.0.x"]
@@ -9,4 +8,571 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
   schemas  = ["private", "public", "jobs"]
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELED
+  RETRY
+
+  @@schema("jobs")
+}
+
+enum JobType {
+  SEND_LOGIN_EMAIL
+  SEND_CALENDAR_STATUS_EMAIL
+
+  @@schema("jobs")
+}
+
+enum UserRole {
+  ADMIN
+  EMPLOYEE
+  MANAGER
+
+  @@schema("public")
+}
+
+enum WorkType {
+  REMOTE
+  HYBRID
+  IN_OFFICE
+
+  @@schema("public")
+}
+
+enum AllowanceType {
+  MONEY
+  STATUS_BASED
+  OTHER
+
+  @@schema("public")
+}
+
+enum AllowanceCadence {
+  DAILY
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+
+  @@schema("public")
+}
+
+model Profile {
+  id             Int       @id @default(autoincrement())
+  userId         Int       @unique
+  title          String?
+  employedAt     DateTime?
+  dateOfBirth    DateTime?
+  profileImage   String?
+  additionalInfo Json? // bio, social profiles, pronouns, etc
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@schema("public")
+}
+
+model Skill {
+  id        Int       @id @default(autoincrement())
+  name      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  users User[]
+
+  @@index([deletedAt])
+  @@schema("public")
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  email         String    @unique
+  firstName     String
+  lastName      String
+  locationId    Int
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+  reportsToId   Int? // Optional, because a user might not have a manager
+  workSettingId Int?
+  role          UserRole // determines access level, not employee title / position
+
+  manager       User?    @relation("UserManager", fields: [reportsToId], references: [id])
+  directReports User[]   @relation("UserManager")
+  location      Location @relation(fields: [locationId], references: [id])
+  profile       Profile?
+
+  workSetting      WorkSetting?     @relation(fields: [workSettingId], references: [id])
+  calendarStatuses CalendarStatus[]
+  userGroups       UserGroup[]
+  userTeams        UserTeam[]
+  userDepartments  UserDepartment[]
+  userPerks        UserPerk[]
+  userAuth         UserAuth[]
+  skills           Skill[]
+
+  createdTodos              Todo[]     @relation("TodoCreatedBy")
+  assignedTodos             Todo[]     @relation("TodoAssignedTo")
+  createdTodoLists          TodoList[] @relation("TodoListCreatedBy")
+  assignedTodoLists         TodoList[] @relation("TodoListAssignedTo")
+  createdCalendarStatuses   CalendarStatus[] @relation("CalendarStatusCreatedBy")
+
+  @@index([locationId])
+  @@index([reportsToId])
+  @@index([deletedAt])
+  @@schema("public")
+}
+
+model UserAuth {
+  id           Int       @id @default(autoincrement())
+  userId       Int       @unique
+  loginToken   String?
+  refreshToken String?
+  sessionId    String?
+  expiresAt    DateTime? // login token expiration date
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([loginToken])
+  @@index([refreshToken])
+  @@index([sessionId])
+  @@schema("public")
+}
+
+// many to many
+model StatusLocation {
+  statusId   Int
+  locationId Int
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  status   Status   @relation(fields: [statusId], references: [id])
+  location Location @relation(fields: [locationId], references: [id])
+
+  @@id([statusId, locationId])
+  @@schema("public")
+}
+
+// Examples: out of office, in transit, vacation, sick, business trip, bereavement..
+// An admin org will add those to be used by employees to update their status
+// Employees statuses will be added to CalendarStatus model 
+model Status {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  calendarStatuses CalendarStatus[]
+  perks            Perk[]
+
+  statusLocations StatusLocation[]
+
+  @@index([deletedAt])
+  @@schema("public")
+}
+
+model CalendarStatus {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  fromDate    DateTime
+  toDate      DateTime
+  isFullDay   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  statusId    Int
+  approved    Boolean   @default(false)
+  description String?
+  createdById Int
+
+  user         User      @relation(fields: [userId], references: [id])
+  status       Status    @relation(fields: [statusId], references: [id])
+  createdBy    User      @relation("CalendarStatusCreatedBy", fields: [createdById], references: [id])
+  
+  @@index([fromDate, toDate])
+  @@index([userId])
+  @@index([deletedAt])
+  @@schema("public")
+}
+
+// many to many
+model WorkSettingLocation {
+  workSettingId Int
+  locationId    Int
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  workSetting WorkSetting @relation(fields: [workSettingId], references: [id])
+  location    Location    @relation(fields: [locationId], references: [id])
+
+  @@id([workSettingId, locationId])
+  @@schema("public")
+}
+
+// workingSchedule json example
+// {
+//  'm': { start: '09:00', end: '18:00', breaks: [{ start: '12:00', end: '13:00', description: "Lunch" }] },
+//  'tu': { start: '09:00', end: '18:00', breaks: [{ start: '12:00', end: '13:00', description: "Lunch" }] },
+//  'w': { start: '09:00', end: '18:00', breaks: [{ start: '12:00', end: '13:00', description: "Lunch" }] },
+//  'th': { start: '09:00', end: '18:00', breaks: [{ start: '12:00', end: '13:00', description: "Lunch" }] },
+//  'f': { start: '09:00', end: '18:00', breaks: [{ start: '12:00', end: '13:00', description: "Lunch" }] },
+// }
+model WorkSetting {
+  id                 Int       @id @default(autoincrement())
+  remoteWorkAllowed  Boolean   @default(false)
+  hybridWorkAllowed  Boolean   @default(false)
+  inOfficeAvailable  Boolean   @default(true)
+  flexibleHours      Boolean   @default(false)
+  partTime           Boolean   @default(false)
+  timeZone           String
+  workingSchedule    Json
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deletedAt          DateTime?
+  preferredWorkType  WorkType  @default(IN_OFFICE)
+  maxDaysOffPerYear  Int       @default(20)
+  maxOooMinsPerDay   Int       @default(149) // 2 hours and 29 mins
+  pdAllowancePerYear Int       @default(1000)
+
+  locations            Location[]
+  users                User[]
+  workSettingLocations WorkSettingLocation[]
+
+  @@index([deletedAt])
+  @@schema("public")
+}
+
+model LocationPerk {
+  perkId     Int
+  locationId Int
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  perk     Perk     @relation(fields: [perkId], references: [id])
+  location Location @relation(fields: [locationId], references: [id])
+
+  @@id([perkId, locationId])
+  @@schema("public")
+}
+
+model Perk {
+  id                Int              @id @default(autoincrement())
+  name              String
+  description       String
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  deletedAt         DateTime?
+  allowanceType     AllowanceType    @default(MONEY)
+  allowanceValue    Int // 5, 1000, etc
+  allowanceCadence  AllowanceCadence @default(MONTHLY)
+  connectedStatusId Int?
+
+  connectedStatus Status?        @relation(fields: [connectedStatusId], references: [id])
+  perkLocations   LocationPerk[]
+  userPerks       UserPerk[]
+
+  @@index([deletedAt])
+  @@schema("public")
+}
+
+model UserPerk {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  perkId        Int
+  fromDate      DateTime
+  toDate        DateTime
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+  allowanceUsed Int       @default(0)
+  description   String
+  approved      Boolean   @default(false)
+
+  perk Perk @relation(fields: [perkId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([fromDate, toDate])
+  @@index([userId])
+  @@index([deletedAt])
+  @@schema("public")
+}
+
+model Location {
+  id            Int       @id @default(autoincrement())
+  name          String
+  country       String
+  city          String
+  address       String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+  companyId     Int
+  workSettingId Int?
+
+  workSetting          WorkSetting?          @relation(fields: [workSettingId], references: [id]) // optional, overrides company WorkSetting if set
+  users                User[]
+  company              Company               @relation(fields: [companyId], references: [id])
+  departments          Department[]
+  teams                Team[]
+  groups               Group[]
+  daysOffLocation      DayOffLocation[]
+  locationPerks        LocationPerk[]
+  locationWorkSettings WorkSettingLocation[]
+  locationStatuses     StatusLocation[]
+
+  @@index([companyId])
+  @@index([deletedAt])
+  @@schema("public")
+}
+
+model Department {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  locationId  Int?
+  companyId   Int
+
+  location        Location?        @relation(fields: [locationId], references: [id])
+  company         Company          @relation(fields: [companyId], references: [id])
+  departmentUsers UserDepartment[]
+
+  @@index([companyId, locationId])
+  @@index([deletedAt])
+  @@schema("public")
+}
+
+model Team {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  locationId  Int?
+  companyId   Int
+
+  teamUsers UserTeam[]
+  company   Company    @relation(fields: [companyId], references: [id])
+  location  Location?  @relation(fields: [locationId], references: [id])
+
+  @@index([companyId, locationId])
+  @@index([deletedAt])
+  @@schema("public")
+}
+
+model Group {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  locationId  Int?
+  companyId   Int
+
+  location   Location?   @relation(fields: [locationId], references: [id])
+  company    Company     @relation(fields: [companyId], references: [id])
+  groupUsers UserGroup[]
+
+  @@index([companyId, locationId])
+  @@index([deletedAt])
+  @@schema("public")
+}
+
+model UserGroup {
+  userId    Int
+  groupId   Int
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id])
+  group Group @relation(fields: [groupId], references: [id])
+
+  @@id([userId, groupId])
+  @@schema("public")
+}
+
+model UserTeam {
+  userId    Int
+  teamId    Int
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+  team Team @relation(fields: [teamId], references: [id])
+
+  @@id([userId, teamId])
+  @@schema("public")
+}
+
+model UserDepartment {
+  userId       Int
+  departmentId Int
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user       User       @relation(fields: [userId], references: [id])
+  department Department @relation(fields: [departmentId], references: [id])
+
+  @@id([userId, departmentId])
+  @@schema("public")
+}
+
+// Holidays - moslty entered by the admin once per year 
+model DayOff {
+  id        Int       @id @default(autoincrement())
+  name      String
+  fromDate  DateTime
+  toDate    DateTime
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  daysOffLocation DayOffLocation[]
+
+  @@index([fromDate, toDate])
+  @@index([deletedAt])
+  @@schema("public")
+}
+
+model DayOffLocation {
+  dayOffId   Int
+  locationId Int
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  dayOff   DayOff   @relation(fields: [dayOffId], references: [id])
+  location Location @relation(fields: [locationId], references: [id])
+
+  @@id([dayOffId, locationId])
+  @@schema("public")
+}
+
+model Company {
+  id                    Int       @id @default(autoincrement())
+  name                  String
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  deletedAt             DateTime?
+  WorkSettingId         Int?
+  externalEmailsAllowed Boolean   @default(false)
+
+  locations   Location[]
+  departments Department[]
+  teams       Team[]
+  groups      Group[]
+
+  @@index([deletedAt])
+  @@schema("public")
+}
+
+model PrivateProfile {
+  id                     Int     @id @default(autoincrement())
+  userId                 Int     @unique
+  salary                 Float?
+  address                String?
+  phoneNumber            String?
+  secondaryPhoneNumber   String?
+  secondaryEmail         String?
+  emergencyContactName   String?
+  emergencyContactNumber String?
+
+  @@schema("private")
+}
+
+// Stores every update made to a user
+// Data mostly useful for org admins
+model UserHistory {
+  id                Int      @id @default(autoincrement())
+  userId            Int
+  updateType        String // TODO: Enum, example: SALARY, PROMOTION...
+  updateDescription String?
+  createdAt         DateTime @default(now())
+  previousData      Json?
+  currentData       Json?
+
+  @@index([userId])
+  @@schema("private")
+}
+
+model Job {
+  id           Int       @id @default(autoincrement())
+  type         JobType
+  status       JobStatus
+  priority     Int       @default(0)
+  payload      Json
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  completedAt  DateTime?
+  errorMessage String?
+  failureCount Int       @default(0)
+  delayUntil DateTime @default(now())
+  email        String?
+
+  @@index([status])
+  @@index([delayUntil])
+  @@index([type])
+  @@index([email])
+  @@schema("jobs")
+}
+
+model Todo {
+  id           Int       @id @default(autoincrement())
+  title        String
+  description  String?
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  createdBy    User      @relation("TodoCreatedBy", fields: [createdById], references: [id])
+  createdById  Int
+  assignedTo   User?     @relation("TodoAssignedTo", fields: [assignedToId], references: [id])
+  assignedToId Int?
+  list         TodoList? @relation(fields: [listId], references: [id])
+  listId       Int?
+  deletedAt    DateTime?
+  deadline     DateTime?
+
+  @@index([createdById])
+  @@index([deletedAt])
+  @@index([assignedToId])
+  @@schema("public")
+}
+
+model TodoList {
+  id           Int       @id @default(autoincrement())
+  name         String
+  todos        Todo[]
+  assignedToId Int?
+  description  String?
+  createdById  Int
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+  createdBy    User      @relation("TodoListCreatedBy", fields: [createdById], references: [id])
+  assignedTo   User?     @relation("TodoListAssignedTo", fields: [assignedToId], references: [id])
+
+  @@index([assignedToId])
+  @@index([createdById])
+  @@index([deletedAt])
+  @@schema("public")
 }
