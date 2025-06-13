@@ -1,0 +1,79 @@
+import { Response } from 'express';
+import { ZodError, ZodIssue } from 'zod';
+import { ApiError } from '@/errorHandlers';
+import { ErrorCodes } from '@/errorHandlers/apiErrors';
+import net from 'net';
+
+interface HandleResponseArgs {
+  res: Response;
+  error: unknown;
+  message?: string;
+  source: string;
+  status?: number;
+  reqBodyJson?: string;
+}
+
+const isValidData = (data: unknown) =>
+  typeof data === 'object' &&
+  data !== null &&
+  ('data' in data || 'count' in data);
+
+export const handleSuccessResponse = (res: Response, data?: unknown) => {
+  if (!data) {
+    return res.status(204).send();
+  }
+
+  if (isValidData(data)) {
+    return res.status(200).json(data);
+  }
+
+  return res.status(201).json(data);
+};
+
+export const handleErrorResponse = ({
+  res,
+  error,
+  message,
+  source,
+  status,
+  reqBodyJson,
+}: HandleResponseArgs) => {
+  let errorMessage: string | string[] = message || '';
+  let errorStatus = status || ErrorCodes.INTERNAL_SERVER_ERROR;
+
+  if (error instanceof ZodError) {
+    errorMessage = error.errors.map((issue: ZodIssue) => issue.message);
+  } else if (error instanceof Error && error.message) {
+    errorMessage = error.message;
+  }
+
+  if (error instanceof ZodError) {
+    errorStatus = 400;
+  } else if (error instanceof ApiError) {
+    errorStatus = error.statusCode;
+  }
+  if (process.env.NODE_ENV !== 'test') {
+    console.log(
+      `Error in ${source}: ${errorMessage} - Request Body: ${reqBodyJson}`,
+    );
+  }
+  res.status(errorStatus).json({ message: errorMessage });
+};
+
+export const checkPortInUse = (port: number) => {
+  return new Promise((resolve, reject) => {
+    const tester = net
+      .createServer()
+      .once('error', (err: NodeJS.ErrnoException) => {
+        if (err.code === 'EADDRINUSE') {
+          resolve(true); // Port is in use
+        } else {
+          reject(err); // Other error
+        }
+      })
+      .once('listening', () => {
+        tester.close(() => resolve(false)); // Port is not in use
+      })
+      .listen(port);
+  });
+};

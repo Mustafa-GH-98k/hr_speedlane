@@ -1,0 +1,168 @@
+openapi: 3.1.0
+info:
+  title: HR API,
+  version: apiVersion,
+  description: |
+    The HR API is a RESTful API that provides access to the HR database.
+
+    API possible responses: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status#client_error_responses
+
+    Informational responses (100 - 199)
+
+    Successful responses (200 - 299)
+
+    Redirection messages (300 - 399)
+
+    Client error responses (400 - 499)
+
+    Server error responses (500 - 599)
+
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Development server
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+security:
+  - cookieAuth: []
+paths:
+  /login:
+    post:
+      summary: Generate a login token
+      tags:
+        - Authentication
+      requestBody:
+        description: The email address
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: 'user@example.com'
+      security: []
+      responses:
+        '200':
+          description: Login token generated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Login token generated successfully'
+        '401':
+          description: Unauthorized - Invalid credentials
+        '500':
+          description: Internal server error
+  /validate-token:
+    post:
+      summary: Validate a login token
+      tags:
+        - Authentication
+      requestBody:
+        description: The login token to validate
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                loginToken:
+                  type: string
+                  example: '99056251-1a5d-4108-bdbc-21c513e35759'
+      security: []
+      responses:
+        '200':
+          description: Token is valid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Token is valid'
+        '401':
+          description: Unauthorized - Invalid token
+        '500':
+          description: Internal server error
+  /logout:
+    post:
+      summary: Logout and invalidate the session
+      tags:
+        - Authentication
+      requestBody:
+        description: Logout request
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Logout successful'
+        '500':
+          description: Internal server error
+  /locations:
+    get:
+      summary: Get all locations
+      tags:
+        - Locations
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of locations to return
+          required: false
+          schema:
+            type: integer
+            default: 10
+        - name: page
+          in: query
+          description: Number of locations to skip before starting to collect the result set
+          required: false
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: A list of locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      description: The unique identifier for the location
+                    name:
+                      type: string
+                      description: The name of the location
+                    country:
+                      type: string
+                      example: 'US'
+                    city:
+                      type: string
+                      example: 'New York'
+                    address:
+                      type: string
+                      example: '5th Street - Building 100, first floor'
+        '500':
+          description: Internal server error

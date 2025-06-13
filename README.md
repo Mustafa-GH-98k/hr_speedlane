@@ -30,6 +30,22 @@ DATABASE_URL=postgresql://postgres:yourpassword@0.0.0.0:5433/hrdatabase
 - Reach out to an admin to get the values of SENDGRID_API_KEY and SENDGRID_LOGIN_TEMPLATE
 - Run `npm start`
 
+## Backend
+
+Node and Express API: http://localhost:5000/
+
+Swagger API Docs: http://localhost:5000/api/v1/docs/
+
+## Jobs
+
+Service that executes jobs asynchronously.
+
+Important: make sure to have db prisma types synced by executing the following inside `jobs`:
+
+```
+sh sync-types.sh
+```
+
 ## Migrations
 
 We use Prisma for managing the Database.
@@ -56,6 +72,10 @@ In the root directory run:
 npm run seed
 ```
 
+### Testing
+
+Inside packages/db-api, run: `npm test`
+
 ## Troubleshooting
 
 ### Error: Address 5000 is in use
@@ -64,7 +84,7 @@ The error `Address 5000 is in use` is MAC specific, turn off "AirPlay Receiver" 
 
 ---
 
-### Container `db-1` fails to load
+### Container `hr-db-1` fails to load
 
 Make sure to "stop" Postgres on your machine from the Postgres.app or the postgres instance running in the terminal.
 
@@ -73,3 +93,13 @@ Make sure to "stop" Postgres on your machine from the Postgres.app or the postgr
 ### "Module not found" error
 
 Try to delete the docker container & image and re-run `npm start`.
+
+---
+
+### Service fails to import prisma types
+
+If a service cannot import prisma types like JobStatus or JobType, go to that service and run:
+
+```
+npx prisma generate
+```

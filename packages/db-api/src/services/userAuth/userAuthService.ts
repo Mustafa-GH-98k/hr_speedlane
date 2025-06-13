@@ -1,0 +1,158 @@
+import { readPrisma, writePrisma, jobsPrisma } from '@/prisma';
+import { v4 as uuidv4 } from 'uuid';
+import { addMinutes } from 'date-fns';
+import { JobStatus, JobType } from '@prisma/client';
+import jwt from 'jsonwebtoken';
+import {
+  BadRequestError,
+  NotFoundError,
+  TooManyRequestsError,
+  UnauthorizedError,
+} from '@/errorHandlers/apiErrors';
+import redis, { generateCacheKey, RedisResource } from '@/redis';
+
+interface LoginWithEmailParams {
+  email: string;
+}
+
+interface ValidateLoginTokenParams {
+  loginToken: string;
+}
+
+interface LogoutParams {
+  id: number;
+}
+
+export const generateToken = async (userId: number) => {
+  const loginToken = uuidv4();
+
+  // Set expiration date to 5 minutes
+  const expiresAt = addMinutes(new Date(), 5);
+
+  // Store the token in the UserAuth table
+  await writePrisma.userAuth.upsert({
+    where: { userId: userId },
+    update: {
+      loginToken,
+      expiresAt,
+    },
+    create: {
+      userId: userId,
+      loginToken,
+      expiresAt,
+    },
+  });
+
+  return loginToken;
+};
+
+export const loginWithEmail = async ({ email }: LoginWithEmailParams) => {
+  if (!email) {
+    throw new BadRequestError('Email is required');
+  }
+
+  const user = await readPrisma.user.findUnique({
+    where: { email, deletedAt: null },
+  });
+
+  if (!user) {
+    throw new NotFoundError('User not found');
+  }
+
+  const cacheKey = generateCacheKey(RedisResource.LoginAttempt, { email });
+  const cachedData = await redis.get(cacheKey);
+  if (cachedData) {
+    throw new TooManyRequestsError(
+      'Too many login attempts. Please try again in 2 minutes',
+    );
+  }
+
+  await redis.set(cacheKey, 1, 'EX', 120);
+
+  const loginToken = await generateToken(user.id);
+
+  await jobsPrisma.job.create({
+    data: {
+      type: JobType.SEND_LOGIN_EMAIL,
+      priority: 500,
+      status: JobStatus.PENDING,
+      email,
+      payload: {
+        token: loginToken,
+      },
+    },
+  });
+
+  return {
+    message: 'Email sent successfully!',
+  };
+};
+
+export const validateLoginToken = async ({
+  loginToken,
+}: ValidateLoginTokenParams) => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error('Internal Server Error - Missing Environment Variable');
+  }
+
+  if (!loginToken || loginToken.length < 10) {
+    throw new BadRequestError('Invalid login token');
+  }
+
+  // Find the auth record with the provided loginToken
+  const userAuth = await readPrisma.userAuth.findFirst({
+    where: { loginToken },
+  });
+
+  if (!userAuth || userAuth.loginToken !== loginToken) {
+    throw new UnauthorizedError('Invalid login token');
+  }
+
+  if (userAuth.expiresAt && new Date() > userAuth.expiresAt) {
+    await writePrisma.userAuth.update({
+      where: { userId: userAuth.id },
+      data: {
+        loginToken: null,
+      },
+    });
+
+    throw new UnauthorizedError('Login token has expired');
+  }
+
+  const sessionId = uuidv4();
+  const refreshToken = uuidv4();
+  const session = {
+    sessionId,
+    refreshToken,
+  };
+
+  await writePrisma.userAuth.update({
+    where: { userId: userAuth.userId },
+    data: {
+      loginToken: null,
+      refreshToken,
+      sessionId,
+    },
+  });
+
+  const jwtSignedSession = jwt.sign(
+    session,
+    process.env.JWT_SECRET,
+    { expiresIn: '24h' }, // TODO: Set expiration time while handling refresh token
+  );
+
+  return jwtSignedSession;
+};
+
+export const logout = async ({ id }: LogoutParams) => {
+  await writePrisma.userAuth.update({
+    where: { userId: id },
+    data: {
+      loginToken: null,
+      refreshToken: null,
+      sessionId: null,
+    },
+  });
+
+  return { message: 'Logout Successful' };
+};
