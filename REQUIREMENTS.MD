@@ -1,5 +1,12 @@
 # 🏗️ Bootcamp Project Requirements
 
+Branch out from main and use your *github handles* as a branch name, example:
+```
+git checkout main
+git pull
+git checkout -b alexiakl-mohammedaminberjawi
+```
+
 ## 📦 Frontend
 
 ### Design & Responsiveness
