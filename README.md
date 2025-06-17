@@ -1,3 +1,8 @@
+# Team
+**Members** : Mustafa Ghalayini
+
+**Module** : Authentication & Onboarding
+
 # hr
 
 In the root directory:
