@@ -1,12 +1,15 @@
-# 🏗️ Bootcamp Project Requirements
+# 🏗️ Bootcamp Project
 
-Branch out from main and use your __github handles__ as a branch name, example:
+Branch out from the __main__ branch and use your __github handles__ as a branch name, example:
 ```
-git checkout main
-git pull
 git checkout -b alexiakl-mohammedaminberjawi
 ```
-This will be considered your __base__ branch: branch out from it to create new features, and once done, merge back to it.
+This will be considered your __base__ branch:
+- Avoid pushing directly to it, instead, branch out from it, push your changes to the new branch, create a PR against your own base branch, and then squash & merge.
+
+- Update the README file on your branch with information about the team members and the module you are implementing.
+
+- Create a Draft PR against `main`. That will make it easier for the instructors to review your work.
 
 ## 📦 Frontend
 
