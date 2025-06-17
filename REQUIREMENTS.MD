@@ -1,11 +1,12 @@
 # 🏗️ Bootcamp Project Requirements
 
-Branch out from main and use your *github handles* as a branch name, example:
+Branch out from main and use your __github handles__ as a branch name, example:
 ```
 git checkout main
 git pull
 git checkout -b alexiakl-mohammedaminberjawi
 ```
+This will be considered your __base__ branch: branch out from it to create new features, and once done, merge back to it.
 
 ## 📦 Frontend
 
