@@ -3,6 +3,10 @@ FROM node:23-alpine3.20 AS build
 
 WORKDIR /usr/src/app
 
+# Copy entrypoint script from monorepo root
+COPY ../../docker-entrypoint.sh /usr/src/app/docker-entrypoint.sh
+RUN chmod +x /usr/src/app/docker-entrypoint.sh
+
 # Copy root package files
 COPY package.json package-lock.json ./
 
@@ -30,4 +34,5 @@ RUN npm run build
 EXPOSE 3000
 
 # Command to run the application
+ENTRYPOINT ["/usr/src/app/docker-entrypoint.sh"]
 CMD ["npm", "run", "dev"]

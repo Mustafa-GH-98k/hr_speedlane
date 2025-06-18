@@ -1,5 +1,4 @@
 #!/bin/sh
-rm -f /tmp/ready.signal
 set -e
 
 export PGPASSWORD=$POSTGRES_PASSWORD

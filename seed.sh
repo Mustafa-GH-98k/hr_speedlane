@@ -4,6 +4,8 @@ npm run db:migrate
 npm run test:db:reset
 npm run test:db:migrate
 cd ../..
+docker compose exec -T db-api sh -c "rm -f /tmp/ready.signal"
+docker compose exec -T test-db-api sh -c "rm -f /tmp/ready.signal"
 docker compose restart db-api
 docker compose restart test-db-api
 

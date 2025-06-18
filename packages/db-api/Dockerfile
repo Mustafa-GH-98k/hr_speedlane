@@ -4,6 +4,10 @@ FROM node:23-alpine3.20
 # Set the working directory in the container
 WORKDIR /usr/src/app
 
+# Copy entrypoint script from monorepo root
+COPY ../../docker-entrypoint.sh /usr/src/app/docker-entrypoint.sh
+RUN chmod +x /usr/src/app/docker-entrypoint.sh
+
 # Copy root and workspace package files for dependency installation
 COPY package.json package-lock.json ./
 COPY packages/db-api/package.json packages/db-api/
@@ -29,12 +33,14 @@ RUN apk update && \
     apk add dos2unix && \
     dos2unix ./wait-for-postgres.sh
 
-# Build TypeScript code (assuming you have TypeScript as a dev dependency)
+# Setup Prisma before building TypeScript code 
 RUN npx prisma generate
+
+# Build TypeScript code (assuming you have TypeScript as a dev dependency)
 RUN npm run build
 
 # Expose the port on which the app runs
 EXPOSE 5000
 
-# Command to run the application
-CMD sh ./wait-for-postgres.sh && npm run dev
+ENTRYPOINT ["/usr/src/app/docker-entrypoint.sh"]
+CMD ["sh", "-c", "./wait-for-postgres.sh && npm run dev"]

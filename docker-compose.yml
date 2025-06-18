@@ -7,9 +7,6 @@ services:
       - .env
     ports:
       - 5000:5000
-    depends_on:
-      - db
-      - redis
     volumes:
       - ./packages/db-api:/usr/src/app/packages/db-api
       - /usr/src/app/node_modules
@@ -23,9 +20,6 @@ services:
       - .env.test
     ports:
       - 5001:5000
-    depends_on:
-      - test-db
-      - test-redis
     volumes:
       - ./packages/db-api:/usr/src/app/packages/db-api
       - /usr/src/app/node_modules
@@ -37,9 +31,6 @@ services:
       dockerfile: ./packages/jobs/Dockerfile
     env_file:
       - .env
-    depends_on:
-      - db
-      - redis
     volumes:
       - ./packages/jobs:/usr/src/app/packages/jobs
       - /usr/src/app/node_modules
@@ -53,9 +44,6 @@ services:
       - .env
     ports:
       - 3000:3000
-    depends_on:
-      - db-api
-      - redis
     volumes:
       - ./packages/web-app:/usr/src/app/packages/web-app
       - ./packages/lib:/usr/src/app/packages/lib
