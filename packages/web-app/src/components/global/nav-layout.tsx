@@ -1,5 +1,7 @@
 import React, { ReactNode } from 'react';
 
+import NavBar from './nav-bar';
+
 interface LayoutProps {
   children: ReactNode;
 }
@@ -7,6 +9,7 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   return (
     <>
+      <NavBar />
       <div>{children}</div>
     </>
   );

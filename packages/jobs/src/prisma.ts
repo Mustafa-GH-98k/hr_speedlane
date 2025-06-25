@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from '@prisma/client';
 
 const { POSTGRES_DB, DB_HOST, DB_PORT, JOBS_USER, JOBS_PASSWORD } = process.env;
 

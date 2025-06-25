@@ -1,0 +1,142 @@
+'use client';
+
+import axios from 'axios';
+import Image from 'next/image';
+import Link from 'next/link';
+import React, { useEffect, useState } from 'react';
+
+import LoginImage from '@/assets/images/login-image.png';
+import { Button } from '@/components/shadcn-ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Input } from '@/components/ui/input';
+import { API_URL } from '@/lib/constants';
+import { isValidEmail } from '@/lib/email-helper';
+import {
+  GENERIC_ERROR_MESSAGE,
+  getErrorMessage,
+  isResponseSuccessful,
+} from '@/lib/utils';
+
+const Login = () => {
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const [isEmailValid, setIsEmailValid] = useState(true);
+
+  useEffect(() => {
+    if (isValidEmail(email)) {
+      setIsEmailValid(false);
+    } else {
+      setIsEmailValid(true);
+    }
+  }, [email]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    try {
+      const response = await axios.post(`${API_URL}/login`, { email });
+
+      if (isResponseSuccessful(response)) {
+        setMessage(response.data.message);
+        setError(null);
+      } else {
+        setError(GENERIC_ERROR_MESSAGE);
+      }
+    } catch (error) {
+      setError(getErrorMessage(error));
+    }
+  };
+
+  return (
+    <div className='container relative min-w-full'>
+      <div className='flex flex-col lg:flex-row h-screen text-greyscale-900'>
+        <div className='hidden lg:flex text-white w-1/2 flex-col'>
+          <div className='relative w-full h-full'>
+            <Image
+              src={LoginImage}
+              alt='Login Image'
+              layout='fill'
+              objectFit='cover'
+              className='max-h-full'
+            />
+          </div>
+          <div className='flex flex-col bg-greyscale-900 border-t-4 border-t-primary-base p-[50px] gap-6 border-[#27A376]'>
+            <div className='flex gap-2.5'>
+              <Icon icon='logo' width='24' height='24' />
+              <span className='text-h5 font-bold leading-h5'>HR</span>
+            </div>
+            <span className='text-h1 font-bold leading-h1'>
+              Let’s empower your employees today.
+            </span>
+            <p className='text-xl font-regular leading-xl'>
+              We help to complete all your conveyancing needs easily
+            </p>
+          </div>
+        </div>
+        <div className='w-full lg:w-1/2 h-screen flex flex-col lg:justify-center lg:items-center relative'>
+          <div className='flex flex-col gap-8 relative lg:w-[480px]'>
+            <div className='absolute hidden lg:block -top-20 xl:-left-20'>
+              <Icon icon='ornament' width='100' height='61' />
+            </div>
+            <div className='flex items-center justify-center lg:hidden gap-2.5 mt-6'>
+              <Icon icon='logo' width='24' height='24' />
+              <span className='text-h5 font-bold leading-h5'>HR</span>
+            </div>
+            <h1 className='text-h4 text-secondary text-center font-bold leading-h4'>
+              Login first to your account
+            </h1>
+            <form onSubmit={handleLogin} className='flex flex-col'>
+              <Input
+                id='email'
+                type='email'
+                label='Input your registered email'
+                placeholder='john.doe@example.com'
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                rightAddon={
+                  !isEmailValid ? (
+                    <Icon icon='check' height={12} width={12} />
+                  ) : null
+                }
+                error={error ?? undefined}
+                inputWrapperClassName='[&_input]:border [&_input]:border-transparent [&_input:focus]:border-blue-500'
+              />
+              <Button
+                className='mt-8 text-lg leading-lg py-5 font-bold'
+                type='submit'
+                variant='secondary'
+                size='lg'
+                disabled={isEmailValid}
+              >
+                Login
+              </Button>
+              {message && <p className='mt-4 text-md font-medium'>{message}</p>}
+            </form>
+          </div>
+          <p className='flex items-center justify-center gap-2 p-4 text-center text-md text-muted-foreground absolute bottom-0 w-full right-0'>
+            <span className='text-[#A0AEC0]'>
+              © {new Date().getFullYear()} HR . Alrights reserved.
+            </span>
+            <Link
+              href='/terms'
+              className='underline-offset-4 hover:text-primary'
+            >
+              Terms & Conditions
+            </Link>
+            <Link
+              href='/privacy'
+              className='underline-offset-4 hover:text-primary'
+            >
+              Privacy Policy
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Login;

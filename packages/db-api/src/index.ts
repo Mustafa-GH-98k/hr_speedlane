@@ -7,6 +7,7 @@ import YAML from 'yamljs';
 import swaggerUi from 'swagger-ui-express';
 import locationRouter from './routes/locationRoutes';
 import userAuthRouter from './routes/userAuthRoutes';
+import userRouter from './routes/userRoutes';
 import { writePrisma, readPrisma, adminPrisma } from '@/prisma';
 import redis from '@/redis';
 
@@ -46,7 +47,7 @@ app.use(cors(corsOptions));
 const swaggerDocument = YAML.load('./openapi.yaml');
 app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-const routers = [locationRouter, userAuthRouter];
+const routers = [locationRouter, userAuthRouter, userRouter];
 
 routers.forEach((router) => {
   app.use('/api/v1', router);

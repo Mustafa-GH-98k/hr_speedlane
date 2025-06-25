@@ -117,11 +117,11 @@ model User {
   userAuth         UserAuth[]
   skills           Skill[]
 
-  createdTodos              Todo[]     @relation("TodoCreatedBy")
-  assignedTodos             Todo[]     @relation("TodoAssignedTo")
-  createdTodoLists          TodoList[] @relation("TodoListCreatedBy")
-  assignedTodoLists         TodoList[] @relation("TodoListAssignedTo")
-  createdCalendarStatuses   CalendarStatus[] @relation("CalendarStatusCreatedBy")
+  createdTodos            Todo[]           @relation("TodoCreatedBy")
+  assignedTodos           Todo[]           @relation("TodoAssignedTo")
+  createdTodoLists        TodoList[]       @relation("TodoListCreatedBy")
+  assignedTodoLists       TodoList[]       @relation("TodoListAssignedTo")
+  createdCalendarStatuses CalendarStatus[] @relation("CalendarStatusCreatedBy")
 
   @@index([locationId])
   @@index([reportsToId])
@@ -196,10 +196,10 @@ model CalendarStatus {
   description String?
   createdById Int
 
-  user         User      @relation(fields: [userId], references: [id])
-  status       Status    @relation(fields: [statusId], references: [id])
-  createdBy    User      @relation("CalendarStatusCreatedBy", fields: [createdById], references: [id])
-  
+  user      User   @relation(fields: [userId], references: [id])
+  status    Status @relation(fields: [statusId], references: [id])
+  createdBy User   @relation("CalendarStatusCreatedBy", fields: [createdById], references: [id])
+
   @@index([fromDate, toDate])
   @@index([userId])
   @@index([deletedAt])
@@ -526,7 +526,7 @@ model Job {
   completedAt  DateTime?
   errorMessage String?
   failureCount Int       @default(0)
-  delayUntil DateTime @default(now())
+  delayUntil   DateTime  @default(now())
   email        String?
 
   @@index([status])

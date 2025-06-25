@@ -31,11 +31,11 @@ security:
 paths:
   /login:
     post:
-      summary: Generate a login token
+      summary: Generate a login token for a user
       tags:
         - Authentication
       requestBody:
-        description: The email address
+        description: The email address of the user requesting a login token
         required: true
         content:
           application/json:
@@ -48,8 +48,8 @@ paths:
                   example: 'user@example.com'
       security: []
       responses:
-        '200':
-          description: Login token generated successfully
+        200:
+          description: Login token generated and email job created successfully
           content:
             application/json:
               schema:
@@ -57,31 +57,31 @@ paths:
                 properties:
                   message:
                     type: string
-                    example: 'Login token generated successfully'
-        '401':
-          description: Unauthorized - Invalid credentials
-        '500':
-          description: Internal server error
+                    example: 'Login token generated and email job created successfully'
   /validate-token:
     post:
       summary: Validate a login token
       tags:
         - Authentication
       requestBody:
-        description: The login token to validate
+        description: The email address and login token to validate
         required: true
         content:
           application/json:
             schema:
               type: object
               properties:
+                email:
+                  type: string
+                  format: email
+                  example: 'user@example.com'
                 loginToken:
                   type: string
-                  example: '99056251-1a5d-4108-bdbc-21c513e35759'
+                  example: '4c2fdef7-9d3b-4c2d-a1b6-9c2bfc51900b'
       security: []
       responses:
-        '200':
-          description: Token is valid
+        200:
+          description: Login token is valid
           content:
             application/json:
               schema:
@@ -89,18 +89,14 @@ paths:
                 properties:
                   message:
                     type: string
-                    example: 'Token is valid'
-        '401':
-          description: Unauthorized - Invalid token
-        '500':
-          description: Internal server error
+                    example: 'Login token is valid'
   /logout:
     post:
-      summary: Logout and invalidate the session
+      summary: User logout
       tags:
         - Authentication
       requestBody:
-        description: Logout request
+        description: No request body required.
         required: false
         content:
           application/json:
@@ -108,39 +104,30 @@ paths:
               type: object
       responses:
         '200':
-          description: Logout successful
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    example: 'Logout successful'
-        '500':
-          description: Internal server error
+          description: Successfully logged out.
+
   /locations:
     get:
-      summary: Get all locations
+      summary: Retrieve a list of locations
       tags:
         - Locations
       parameters:
         - name: limit
           in: query
-          description: Maximum number of locations to return
+          description: Number of items to return per page
           required: false
           schema:
             type: integer
             default: 10
         - name: page
           in: query
-          description: Number of locations to skip before starting to collect the result set
+          description: Page number
           required: false
           schema:
             type: integer
             default: 0
       responses:
-        '200':
+        200:
           description: A list of locations
           content:
             application/json:
@@ -151,10 +138,10 @@ paths:
                   properties:
                     id:
                       type: integer
-                      description: The unique identifier for the location
+                      example: 1
                     name:
                       type: string
-                      description: The name of the location
+                      example: 'New York Office'
                     country:
                       type: string
                       example: 'US'
@@ -164,5 +151,1959 @@ paths:
                     address:
                       type: string
                       example: '5th Street - Building 100, first floor'
-        '500':
-          description: Internal server error
+    post:
+      summary: Create a new location
+      tags:
+        - Locations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'New York Office'
+                country:
+                  type: string
+                  example: 'US'
+                city:
+                  type: string
+                  example: 'New York'
+                address:
+                  type: string
+                  example: '5th Street - Building 100, first floor'
+                workSettingId:
+                  type: integer
+                  example: 2
+      responses:
+        201:
+          description: Location created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+  /locations/count:
+    get:
+      summary: Retrieves the count of locations
+      tags:
+        - Locations
+      responses:
+        200:
+          description: The count of departments
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    example: 10
+  /locations/{locationId}:
+    get:
+      summary: Retrieve a specific location by ID
+      tags:
+        - Locations
+      parameters:
+        - name: locationId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the location
+      responses:
+        200:
+          description: A location
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  name:
+                    type: string
+                    example: 'New York Office'
+                  country:
+                    type: string
+                    example: 'US'
+                  city:
+                    type: string
+                    example: 'New York'
+                  address:
+                    type: string
+                    example: '5th Street - Building 100, first floor'
+                  workSetting:
+                    type: object
+                  users:
+                    type: array
+                    items:
+                      type: object
+                  departments:
+                    type: array
+                    items:
+                      type: object
+                  teams:
+                    type: array
+                    items:
+                      type: object
+                  groups:
+                    type: array
+                    items:
+                      type: object
+                  locationStatuses:
+                    type: array
+                    items:
+                      type: object
+    put:
+      summary: Update a location by ID
+      tags:
+        - Locations
+      parameters:
+        - name: locationId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'New York Office'
+                country:
+                  type: string
+                  example: 'US'
+                city:
+                  type: string
+                  example: 'New York'
+                address:
+                  type: string
+                  example: '5th Street - Building 100, first floor'
+                workSettingId:
+                  type: integer
+                  example: 2
+      responses:
+        200:
+          description: Location updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: string
+                    example: 'Location updated successfully'
+    delete:
+      summary: Delete a location by ID
+      tags:
+        - Locations
+      parameters:
+        - name: locationId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the location
+      responses:
+        200:
+          description: Location deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: string
+                    example: 'Location deleted successfully'
+  /users:
+    get:
+      summary: Retrieve a list of users
+      tags:
+        - Users
+      parameters:
+        - name: limit
+          in: query
+          description: Number of items to return per page
+          required: false
+          schema:
+            type: integer
+            default: 10
+        - name: page
+          in: query
+          description: Page number
+          required: false
+          schema:
+            type: integer
+            default: 0
+        - name: locationId
+          in: query
+          description: Location id
+          required: false
+          schema:
+            type: integer
+        - name: departmentId
+          in: query
+          description: Department id
+          required: false
+          schema:
+            type: integer
+        - name: groupId
+          in: query
+          description: Group id
+          required: false
+          schema:
+            type: integer
+        - name: teamId
+          in: query
+          description: Team id
+          required: false
+          schema:
+            type: integer
+      responses:
+        200:
+          description: A list of users
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        firstName:
+                          type: string
+                          example: 'John'
+                        lastName:
+                          type: string
+                          example: 'Doe'
+                        email:
+                          type: string
+                          example: 'johndoe@example.com'
+                        role:
+                          type: string
+                          example: 'ADMIN'
+                  next:
+                    type: boolean
+                    example: true
+    post:
+      summary: Create a new user
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                  example: 'John'
+                lastName:
+                  type: string
+                  example: 'Doe'
+                email:
+                  type: string
+                  example: 'johndoe@example.com'
+                role:
+                  type: string
+                  example: 'ADMIN'
+                locationId:
+                  type: integer
+                  example: 1
+                reportsToId:
+                  type: integer
+                  example: 2
+      responses:
+        201:
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  firstName:
+                    type: string
+                    example: 'John'
+                  lastName:
+                    type: string
+                    example: 'Doe'
+                  email:
+                    type: string
+                    example: 'johndoe@example.com'
+                  locationId:
+                    type: integer
+                    example: 1
+                  role:
+                    type: string
+                    example: 'ADMIN'
+                  reportsToId:
+                    type: integer
+                    example: 2
+  /users/count:
+    get:
+      summary: Retrieves the count of users
+      tags:
+        - Users
+      parameters:
+        - name: location
+          in: query
+          description: Location id
+          required: false
+          schema:
+            type: integer
+        - name: department
+          in: query
+          description: Department id
+          required: false
+          schema:
+            type: integer
+        - name: group
+          in: query
+          description: Group id
+          required: false
+          schema:
+            type: integer
+        - name: team
+          in: query
+          description: Team id
+          required: false
+          schema:
+            type: integer
+      responses:
+        200:
+          description: The count of users
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    example: 10
+  /users/me:
+    get:
+      summary: Retrieve the current user
+      tags:
+        - Users
+      responses:
+        200:
+          description: The current user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  firstName:
+                    type: string
+                    example: 'John'
+                  lastName:
+                    type: string
+                    example: 'Doe'
+                  email:
+                    type: string
+                    example: 'johndoe@example.com'
+                  role:
+                    type: string
+                    example: 'ADMIN'
+  /users/{id}:
+    get:
+      summary: Retrieve a single user by ID
+      tags:
+        - Users
+      parameters:
+        - name: id
+          in: path
+          description: ID of the user to retrieve
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        200:
+          description: User details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  firstName:
+                    type: string
+                    example: 'John'
+                  lastName:
+                    type: string
+                    example: 'Doe'
+                  email:
+                    type: string
+                    example: 'johndoe@example.com'
+                  role:
+                    type: string
+                    example: 'ADMIN'
+    put:
+      summary: Update a user by ID
+      tags:
+        - Users
+      parameters:
+        - name: id
+          in: path
+          description: ID of the user to update
+          required: true
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                  example: 'John'
+                lastName:
+                  type: string
+                  example: 'Doe'
+                email:
+                  type: string
+                  example: 'johndoe@example.com'
+                role:
+                  type: string
+                  example: 'ADMIN'
+                locationId:
+                  type: integer
+                  example: 1
+                reportsToId:
+                  type: integer
+                  example: 2
+      responses:
+        200:
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  firstName:
+                    type: string
+                    example: 'John'
+                  lastName:
+                    type: string
+                    example: 'Doe'
+                  email:
+                    type: string
+                    example: 'johndoe@example.com'
+                  locationId:
+                    type: integer
+                    example: 1
+                  role:
+                    type: string
+                    example: 'ADMIN'
+                  reportsToId:
+                    type: integer
+                    example: 2
+    delete:
+      summary: Delete a user by ID
+      tags:
+        - Users
+      parameters:
+        - name: id
+          in: path
+          description: ID of the user to delete
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        200:
+          description: User deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  firstName:
+                    type: string
+                    example: 'John'
+                  lastName:
+                    type: string
+                    example: 'Doe'
+                  email:
+                    type: string
+                    example: 'johndoe@example.com'
+                  locationId:
+                    type: integer
+                    example: 1
+                  role:
+                    type: string
+                    example: 'ADMIN'
+                  reportsToId:
+                    type: integer
+                    example: 2
+  /users/{id}/activate:
+    put:
+      summary: Activate a user by ID
+      tags:
+        - Users
+      parameters:
+        - name: id
+          in: path
+          description: ID of the user to activate
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        200:
+          description: User activated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  firstName:
+                    type: string
+                    example: 'John'
+                  lastName:
+                    type: string
+                    example: 'Doe'
+                  email:
+                    type: string
+                    example: 'johndoe@example.com'
+                  locationId:
+                    type: integer
+                    example: 1
+                  role:
+                    type: string
+                    example: 'ADMIN'
+                  reportsToId:
+                    type: integer
+                    example: 2
+  /users/{id}/unassign-manager:
+    patch:
+      summary: Unassign a manager from a user
+      tags:
+        - Users
+      parameters:
+        - name: id
+          in: path
+          description: ID of the user to unassign a manager from
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        200:
+          description: Manager unassigned successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  firstName:
+                    type: string
+                    example: 'John'
+                  lastName:
+                    type: string
+                    example: 'Doe'
+                  email:
+                    type: string
+                    example: 'johndoe@example.com'
+                  locationId:
+                    type: integer
+                    example: 1
+                  role:
+                    type: string
+                    example: 'ADMIN'
+                  reportsToId:
+                    type: integer
+                    nullable: true
+                    example: null
+  /departments:
+    get:
+      summary: Retrieve a list of departments
+      tags:
+        - Departments
+      parameters:
+        - name: limit
+          in: query
+          description: Number of items to return per page
+          required: false
+          schema:
+            type: integer
+            default: 10
+        - name: page
+          in: query
+          description: Page number
+          required: false
+          schema:
+            type: integer
+            default: 0
+      responses:
+        200:
+          description: A list of departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 1
+                    name:
+                      type: string
+                      example: 'New York Office'
+                    description:
+                      type: string
+                      example: 'This is the New York branch.'
+    post:
+      summary: Create a new department
+      tags:
+        - Departments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'New York Office'
+                description:
+                  type: string
+                  example: 'This is the New York branch.'
+                locationId:
+                  type: integer
+                  example: 2
+      responses:
+        201:
+          description: Department created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+  /departments/count:
+    get:
+      summary: Retrieves the count of departments
+      tags:
+        - Departments
+      parameters:
+        - name: location
+          in: query
+          description: Location id
+          required: false
+          schema:
+            type: integer
+      responses:
+        200:
+          description: The count of departments
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    example: 10
+  /departments/{departmentId}:
+    get:
+      summary: Retrieve a specific department by ID
+      tags:
+        - Departments
+      parameters:
+        - name: departmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the department
+      responses:
+        200:
+          description: A department
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  name:
+                    type: string
+                    example: 'New York Office'
+                  description:
+                    type: string
+                    example: 'This is the New York branch.'
+    put:
+      summary: Update a department by ID
+      tags:
+        - Departments
+      parameters:
+        - name: departmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the department
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'New York Office'
+                description:
+                  type: string
+                  example: 'Updated description for the New York branch.'
+                locationId:
+                  type: integer
+                  example: 2
+      responses:
+        200:
+          description: Department updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Department updated successfully'
+    delete:
+      summary: Delete a department by ID
+      tags:
+        - Departments
+      parameters:
+        - name: departmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the department
+      responses:
+        200:
+          description: Department deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Department deleted successfully'
+  /groups:
+    get:
+      summary: Retrieve a list of groups
+      tags:
+        - Groups
+      parameters:
+        - name: limit
+          in: query
+          description: Number of items to return per page
+          required: false
+          schema:
+            type: integer
+            default: 10
+        - name: page
+          in: query
+          description: Page number
+          required: false
+          schema:
+            type: integer
+            default: 0
+      responses:
+        200:
+          description: A list of groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 1
+                    name:
+                      type: string
+                      example: 'New York Office'
+                    description:
+                      type: string
+                      example: 'The main office in New York'
+    post:
+      summary: Create a new group
+      tags:
+        - Groups
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'New York Office'
+                description:
+                  type: string
+                  example: 'The main office in New York'
+                locationId:
+                  type: integer
+                  example: 2
+      responses:
+        201:
+          description: Group created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+  /groups/count:
+    get:
+      summary: Retrieves the count of groups
+      tags:
+        - Groups
+      parameters:
+        - name: location
+          in: query
+          description: Location id
+          required: false
+          schema:
+            type: integer
+      responses:
+        200:
+          description: The count of groups
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    example: 10
+  /groups/{id}:
+    get:
+      summary: Retrieve a specific group by ID
+      tags:
+        - Groups
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the group
+          schema:
+            type: integer
+      responses:
+        200:
+          description: A group object
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  name:
+                    type: string
+                    example: 'New York Office'
+                  description:
+                    type: string
+                    example: 'The main office in New York'
+    put:
+      summary: Update a group by ID
+      tags:
+        - Groups
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the group
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'New York Office'
+                description:
+                  type: string
+                  example: 'The main office in New York'
+                locationId:
+                  type: integer
+                  example: 2
+      responses:
+        200:
+          description: Group updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Group updated successfully'
+    delete:
+      summary: Delete a group by ID
+      tags:
+        - Groups
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the group
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Group deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Group deleted successfully'
+  /teams:
+    get:
+      summary: Retrieve a list of teams
+      tags:
+        - Teams
+      parameters:
+        - name: limit
+          in: query
+          description: Number of items to return per page
+          required: false
+          schema:
+            type: integer
+            default: 10
+        - name: page
+          in: query
+          description: Page number
+          required: false
+          schema:
+            type: integer
+            default: 0
+      responses:
+        200:
+          description: A list of teams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 1
+                    name:
+                      type: string
+                      example: 'New York Office'
+                    description:
+                      type: string
+                      example: 'This is the New York office team.'
+    post:
+      summary: Create a new team
+      tags:
+        - Teams
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'New York Office'
+                description:
+                  type: string
+                  example: 'This is the New York office team.'
+                locationId:
+                  type: integer
+                  example: 2
+      responses:
+        201:
+          description: Team created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Team 1 created successfully'
+  /teams/count:
+    get:
+      summary: Retrieves the count of teams
+      tags:
+        - Teams
+      parameters:
+        - name: location
+          in: query
+          description: Location id
+          required: false
+          schema:
+            type: integer
+      responses:
+        200:
+          description: The count of teams
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    example: 10
+  /teams/{id}:
+    get:
+      summary: Retrieve a specific team by ID
+      tags:
+        - Teams
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the team
+      responses:
+        200:
+          description: A team object
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  name:
+                    type: string
+                    example: 'New York Office'
+                  description:
+                    type: string
+                    example: 'This is the New York office team.'
+    put:
+      summary: Update a team by ID
+      tags:
+        - Teams
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the team
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'New York Office'
+                description:
+                  type: string
+                  example: 'Updated team description.'
+                locationId:
+                  type: integer
+                  example: 2
+      responses:
+        200:
+          description: Team updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Team 1 updated successfully'
+    delete:
+      summary: Delete a team by ID
+      tags:
+        - Teams
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the team
+      responses:
+        200:
+          description: Team deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Team 1 deleted successfully'
+  /todos:
+    get:
+      summary: Retrieve all Todos
+      tags:
+        - Todos
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+          description: 'Page number for pagination (default: 0)'
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+          description: 'Number of Todos to retrieve per page (default: 10)'
+      responses:
+        200:
+          description: A list of Todos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        title:
+                          type: string
+                          example: 'Buy groceries'
+                        description:
+                          type: string
+                          example: 'Remember to buy milk and eggs'
+                        completed:
+                          type: boolean
+                          example: false
+                        createdAt:
+                          type: string
+                          format: date-time
+                          example: '2024-10-10T14:48:00.000Z'
+                        updatedAt:
+                          type: string
+                          format: date-time
+                          example: '2024-10-11T14:48:00.000Z'
+                        createdById:
+                          type: integer
+                          example: 1
+                  next:
+                    type: boolean
+                    example: true
+
+    post:
+      summary: Create a new Todo
+      tags:
+        - Todos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: 'Buy groceries'
+                description:
+                  type: string
+                  example: 'Remember to buy milk and eggs'
+                listId:
+                  type: integer
+                  example: 1
+      responses:
+        201:
+          description: Todo created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  title:
+                    type: string
+                    example: 'Buy groceries'
+                  description:
+                    type: string
+                    example: 'Remember to buy milk and eggs'
+                  completed:
+                    type: boolean
+                    example: false
+                  createdById:
+                    type: integer
+                    example: 1
+                  createdAt:
+                    type: string
+                    format: date-time
+                    example: '2024-10-10T14:48:00.000Z'
+
+  /todos/count:
+    get:
+      summary: Get total count of Todos
+      tags:
+        - Todos
+      responses:
+        200:
+          description: Count of Todos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    example: 15
+
+  /todos/{id}:
+    get:
+      summary: Retrieve a specific Todo by ID
+      tags:
+        - Todos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the Todo
+      responses:
+        200:
+          description: A Todo object
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  title:
+                    type: string
+                    example: 'Buy groceries'
+                  description:
+                    type: string
+                    example: 'Remember to buy milk and eggs'
+                  completedAt:
+                    type: string
+                    format: date-time
+                    example: '2024-10-12T10:30:00.000Z'
+                  createdAt:
+                    type: string
+                    format: date-time
+                    example: '2024-10-10T14:48:00.000Z'
+                  updatedAt:
+                    type: string
+                    format: date-time
+                    example: '2024-10-11T14:48:00.000Z'
+                  createdById:
+                    type: integer
+                    example: 1
+                  assignedToId:
+                    type: integer
+                    nullable: true
+                    example: 2
+                  listId:
+                    type: integer
+                    nullable: true
+                    example: 3
+                  deletedAt:
+                    type: string
+                    format: date-time
+                    nullable: true
+                    example: '2024-10-13T09:00:00.000Z'
+                  deadline:
+                    type: string
+                    format: date-time
+                    nullable: true
+                    example: '2024-10-20T23:59:00.000Z'
+
+    put:
+      summary: Update a Todo by ID
+      tags:
+        - Todos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the Todo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  example: 'Buy groceries'
+                description:
+                  type: string
+                  example: 'Updated description'
+                completed:
+                  type: boolean
+                  example: true
+      responses:
+        200:
+          description: Todo updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Todo 1 updated successfully'
+
+    delete:
+      summary: Delete a Todo by ID
+      tags:
+        - Todos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the Todo
+      responses:
+        200:
+          description: Todo deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Todo 1 deleted successfully'
+  /todos/lists:
+    get:
+      summary: Retrieve all todo lists
+      tags:
+        - Todo Lists
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+          description: 'Page number for pagination (default is 0)'
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+          description: 'Number of records per page (default is 10)'
+      responses:
+        200:
+          description: A list of todo lists
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        name:
+                          type: string
+                          example: 'Onboarding List'
+                        description:
+                          type: string
+                          example: 'A list for onboarding tasks'
+                        createdById:
+                          type: integer
+                          example: 1
+                        assignedToId:
+                          type: integer
+                          nullable: true
+                          example: 2
+                        createdAt:
+                          type: string
+                          format: date-time
+                          example: '2024-10-01T10:00:00.000Z'
+                        updatedAt:
+                          type: string
+                          format: date-time
+                          example: '2024-10-05T12:00:00.000Z'
+                        deletedAt:
+                          type: string
+                          format: date-time
+                          nullable: true
+                          example: '2024-10-10T14:00:00.000Z'
+                  next:
+                    type: boolean
+                    example: false
+                  total:
+                    type: integer
+                    example: 15
+    post:
+      summary: Create a new todo list
+      tags:
+        - Todo Lists
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'Onboarding List'
+                description:
+                  type: string
+                  example: 'A list for onboarding tasks'
+                createdById:
+                  type: integer
+                  example: 1
+                assignedToId:
+                  type: integer
+                  nullable: true
+                  example: 2
+      responses:
+        201:
+          description: Todo list created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  name:
+                    type: string
+                    example: 'Onboarding List'
+                  description:
+                    type: string
+                    example: 'A list for onboarding tasks'
+                  createdById:
+                    type: integer
+                    example: 1
+                  assignedToId:
+                    type: integer
+                    nullable: true
+                    example: 2
+
+  /todos/lists/count:
+    get:
+      summary: Get the total count of todo lists
+      tags:
+        - Todo Lists
+      responses:
+        200:
+          description: The total count of lists
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                    example: 15
+  /calendar-events:
+    get:
+      summary: Get Calendar Events
+      tags:
+        - CalendarEvents
+      description: Retrieve calendar events within a specified date range.
+      operationId: getCalendarEvents
+      parameters:
+        - name: fromDate
+          in: query
+          required: false
+          description: The start date for the calendar range (format YYYY-MM-DD).
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          required: false
+          description: The end date for the calendar range (format YYYY-MM-DD).
+          schema:
+            type: string
+            format: date
+        - name: locationId
+          in: query
+          required: true
+          description: Filter result by locationId.
+          schema:
+            type: integer
+        - name: userId
+          in: query
+          required: false
+          description: Filter result by userId.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response containing calendar event information.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items:
+                      type: object
+    post:
+      summary: Create a new calendar event
+      tags:
+        - CalendarEvents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - startDate
+                - endDate
+                - isFullDay
+                - calendarEventsTypeId
+              properties:
+                startDate:
+                  type: string
+                  format: date-time
+                  example: '2024-10-15T00:00:00.000Z'
+                endDate:
+                  type: string
+                  format: date-time
+                  example: '2024-10-20T23:59:59.000Z'
+                isFullDay:
+                  type: boolean
+                  example: true
+                calendarEventTypeId:
+                  type: integer
+                  example: 1
+                description:
+                  type: string
+                  example: 'Vacation'
+                forUserId:
+                  type: integer
+                  description: Optional user Id if a manager/admin is creating on behalf of an employee
+                  example: 2
+      responses:
+        201:
+          description: Successfully created calendar event
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  calendarEventTypeId:
+                    type: integer
+                    example: 2
+                  startDate:
+                    type: string
+                    format: date-time
+                    example: '2024-10-01T00:00:00.000Z'
+                  endDate:
+                    type: string
+                    format: date-time
+                    example: '2024-10-10T23:59:59.000Z'
+                  description:
+                    type: string
+                    example: 'Vacation leave'
+                  isFullDay:
+                    type: boolean
+                    example: true
+
+  /calendar-events/{id}/approve:
+    patch:
+      summary: Approve a calendar event
+      tags:
+        - CalendarEvents
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the CalendarEvent to approve
+      responses:
+        200:
+          description: Calendar event successfully approved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  calendarEventTypeId:
+                    type: integer
+                    example: 2
+                  startDate:
+                    type: string
+                    format: date-time
+                    example: '2024-10-01T00:00:00.000Z'
+                  endDate:
+                    type: string
+                    format: date-time
+                    example: '2024-10-10T23:59:59.000Z'
+                  description:
+                    type: string
+                    example: 'Vacation leave'
+                  isFullDay:
+                    type: boolean
+                    example: true
+
+  /calendar-events/{id}/disapprove:
+    patch:
+      summary: Disapprove a calendar event
+      tags:
+        - CalendarEvents
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the CalendarEvent to disapprove
+      responses:
+        200:
+          description: Calendar event successfully disapproved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  calendarEventTypeId:
+                    type: integer
+                    example: 2
+                  startDate:
+                    type: string
+                    format: date-time
+                    example: '2024-10-01T00:00:00.000Z'
+                  endDate:
+                    type: string
+                    format: date-time
+                    example: '2024-10-10T23:59:59.000Z'
+                  description:
+                    type: string
+                    example: 'Vacation leave'
+                  isFullDay:
+                    type: boolean
+                    example: true
+
+  /calendar-events/{id}/cancel:
+    patch:
+      summary: Cancel a calendar event
+      tags:
+        - CalendarEvents
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: The ID of the CalendarEvent to cancel
+      responses:
+        200:
+          description: Calendar event successfully canceled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  calendarEventTypeId:
+                    type: integer
+                    example: 2
+                  startDate:
+                    type: string
+                    format: date-time
+                    example: '2024-10-01T00:00:00.000Z'
+                  endDate:
+                    type: string
+                    format: date-time
+                    example: '2024-10-10T23:59:59.000Z'
+                  description:
+                    type: string
+                    example: 'Vacation leave'
+                  isFullDay:
+                    type: boolean
+                    example: true
+
+  /calendar-events/{id}:
+    put:
+      summary: Edit an existing calendar event
+      tags:
+        - CalendarEvents
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: The ID of the calendar event to be edited
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                calendarEventTypeId:
+                  type: integer
+                  description: The new event type ID
+                  example: 2
+                startDate:
+                  type: string
+                  format: date-time
+                  description: The new start date
+                  example: '2024-10-01T00:00:00.000Z'
+                endDate:
+                  type: string
+                  format: date-time
+                  description: The new end date
+                  example: '2024-10-10T23:59:59.000Z'
+                description:
+                  type: string
+                  description: Optional description
+                  example: 'Vacation leave'
+                isFullDay:
+                  type: boolean
+                  description: Whether the event is for a full day
+                  example: true
+      responses:
+        200:
+          description: Successfully edited the calendar event
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  calendarEventTypeId:
+                    type: integer
+                    example: 2
+                  startDate:
+                    type: string
+                    format: date-time
+                    example: '2024-10-01T00:00:00.000Z'
+                  endDate:
+                    type: string
+                    format: date-time
+                    example: '2024-10-10T23:59:59.000Z'
+                  description:
+                    type: string
+                    example: 'Vacation leave'
+                  isFullDay:
+                    type: boolean
+                    example: true
+
+  /calendar-event-types:
+    get:
+      summary: Retrieve all calendar event types
+      tags:
+        - CalendarEventTypes
+      responses:
+        200:
+          description: A list of calendar event types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 1
+                    name:
+                      type: string
+                      example: 'Vacation'
+                    description:
+                      type: string
+                      example: 'Time off for vacation'
+    post:
+      summary: Create a new calendar event type
+      tags:
+        - CalendarEventTypes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'Vacation'
+                description:
+                  type: string
+                  example: 'Time off for vacation'
+      responses:
+        201:
+          description: Calendar event type created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  name:
+                    type: string
+                    example: 'Vacation'
+                  description:
+                    type: string
+                    example: 'Time off for vacation'
+  /calendar-event-types/{id}:
+    put:
+      summary: Update a calendar event type by ID
+      tags:
+        - CalendarEventTypes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the calendar event type
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'Vacation'
+                description:
+                  type: string
+                  example: 'Updated description for vacation'
+      responses:
+        200:
+          description: Calendar event type updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Calendar event type updated successfully'
+    delete:
+      summary: Delete a calendar event type by ID
+      tags:
+        - CalendarEventTypes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the calendar event type to delete
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Calendar event type deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Calendar event type deleted successfully'

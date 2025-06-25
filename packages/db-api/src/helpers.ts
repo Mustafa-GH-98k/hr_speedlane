@@ -1,8 +1,11 @@
 import { Response } from 'express';
-import { ZodError, ZodIssue } from 'zod';
+import { ErrorCodes, NotFoundError } from '@/errorHandlers/apiErrors';
 import { ApiError } from '@/errorHandlers';
-import { ErrorCodes } from '@/errorHandlers/apiErrors';
+import { ZodError, ZodIssue } from 'zod';
 import net from 'net';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+
+const PRISMA_NOT_FOUND_ERROR_CODES = ['P2025', 'P2001'];
 
 interface HandleResponseArgs {
   res: Response;
@@ -76,4 +79,19 @@ export const checkPortInUse = (port: number) => {
       })
       .listen(port);
   });
+};
+
+export const handlePrismaError = ({
+  error,
+  message,
+}: {
+  error: unknown;
+  message?: string;
+}) => {
+  if (error instanceof PrismaClientKnownRequestError) {
+    if (PRISMA_NOT_FOUND_ERROR_CODES.includes(error.code)) {
+      throw new NotFoundError(message);
+    }
+  }
+  throw error;
 };
