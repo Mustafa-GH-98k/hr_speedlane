@@ -55,8 +55,7 @@ export const authMiddleware = async (
       select: {
         id: true,
         email: true,
-        firstName: true,
-        lastName: true,
+        fullName: true,
         role: true,
         reportsToId: true,
         workSettingId: true,
