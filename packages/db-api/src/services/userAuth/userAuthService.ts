@@ -14,9 +14,11 @@ import {
   LOGIN_TOKEN_EXPIRATION,
   REFRESH_TOKEN_EXPIRATION,
 } from '@/constants';
+import bcrypt from 'bcrypt';
 
 interface LoginWithEmailParams {
   email: string;
+  password : string;
 }
 
 interface ValidateLoginTokenParams {
@@ -57,7 +59,7 @@ export const generateLoginToken = async (userId: number) => {
   return loginToken;
 };
 
-export const loginWithEmail = async ({ email }: LoginWithEmailParams) => {
+export const loginWithEmail = async ({ email , password}: LoginWithEmailParams) => {
   /* 
     Generates a login token lasting 5 minutes
     Dispatches a job to send a magic link to the user
@@ -68,12 +70,21 @@ export const loginWithEmail = async ({ email }: LoginWithEmailParams) => {
     throw new BadRequestError('Email is required');
   }
 
+  if (!password) {
+    throw new BadRequestError('Password is required');
+  }
+
   const user = await readPrisma.user.findUnique({
     where: { email, deletedAt: null },
   });
 
   if (!user) {
-    throw new NotFoundError('User not found');
+    throw new NotFoundError('Invalid credentials');
+  }
+
+  const isPasswordValid = await bcrypt.compare(password, user.password);
+  if (!isPasswordValid) {
+    throw new UnauthorizedError('Invalid credentials');
   }
 
   const cacheKey = generateCacheKey(RedisResource.LoginAttempt, { email });
@@ -244,6 +255,7 @@ export const refreshAccessToken = async ({
 };
 
 export const logout = async ({ id }: LogoutParams) => {
+  // TODO check if user exists 
   await writePrisma.userAuth.update({
     where: { userId: id },
     data: {
