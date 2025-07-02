@@ -27,19 +27,19 @@ export const generateToken = async (userId: number) => {
   const loginToken = uuidv4();
 
   // Set expiration date to 5 minutes
-  const expiresAt = addMinutes(new Date(), 5);
+  const loginTokenExpiresAt = addMinutes(new Date(), 5);
 
   // Store the token in the UserAuth table
   await writePrisma.userAuth.upsert({
     where: { userId: userId },
     update: {
       loginToken,
-      expiresAt,
+      loginTokenExpiresAt,
     },
     create: {
       userId: userId,
       loginToken,
-      expiresAt,
+      loginTokenExpiresAt,
     },
   });
 
@@ -108,7 +108,7 @@ export const validateLoginToken = async ({
     throw new UnauthorizedError('Invalid login token');
   }
 
-  if (userAuth.expiresAt && new Date() > userAuth.expiresAt) {
+  if (userAuth.loginTokenExpiresAt && new Date() > userAuth.loginTokenExpiresAt) {
     await writePrisma.userAuth.update({
       where: { userId: userAuth.userId },
       data: {
@@ -138,7 +138,7 @@ export const validateLoginToken = async ({
   const jwtSignedSession = jwt.sign(
     session,
     process.env.JWT_SECRET,
-    { expiresIn: '24h' }, // TODO: Set expiration time while handling refresh token
+    { expiresIn: '10s' }, // TODO: Set expiration time while handling refresh token
   );
 
   return jwtSignedSession;
@@ -156,3 +156,5 @@ export const logout = async ({ id }: LogoutParams) => {
 
   return { message: 'Logout Successful' };
 };
+
+export const refreshToken = {}
