@@ -46,7 +46,14 @@ export const generateToken = async (userId: number) => {
   return loginToken;
 };
 
-export const loginWithEmail = async ({ email }: LoginWithEmailParams) => {
+export const loginWithEmail = async ({ email}: LoginWithEmailParams) => {
+  
+  /* 
+    Generates a login token lasting 5 minutes
+    Dispatches a job to send a magic link to the user
+    Follows an optimistic approach returning that the email was successfully sent
+  */
+
   if (!email) {
     throw new BadRequestError('Email is required');
   }
@@ -91,6 +98,14 @@ export const loginWithEmail = async ({ email }: LoginWithEmailParams) => {
 export const validateLoginToken = async ({
   loginToken,
 }: ValidateLoginTokenParams) => {
+
+  /*
+    Validates login token
+    Generate session + refresh token for user in DB
+    Create and returns access token with payload session : { sessionId: string,refreshToken: string }
+    On the controller level , save access token in user's cookies
+  */
+ 
   if (!process.env.JWT_SECRET) {
     throw new Error('Internal Server Error - Missing Environment Variable');
   }
