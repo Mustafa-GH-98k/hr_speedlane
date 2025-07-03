@@ -10,6 +10,7 @@ import {
   UnauthorizedError,
 } from '@/errorHandlers/apiErrors';
 import redis, { generateCacheKey, RedisResource } from '@/redis';
+import { ACCESS_TOKEN_EXPIRATION, LOGIN_TOKEN_EXPIRATION } from '@/constants';
 
 interface LoginWithEmailParams {
   email: string;
@@ -23,11 +24,11 @@ interface LogoutParams {
   id: number;
 }
 
-export const generateToken = async (userId: number) => {
+export const generateLoginToken = async (userId: number) => {
   const loginToken = uuidv4();
 
   // Set expiration date to 5 minutes
-  const loginTokenExpiresAt = addMinutes(new Date(), 5);
+  const loginTokenExpiresAt = LOGIN_TOKEN_EXPIRATION;
 
   // Store the token in the UserAuth table
   await writePrisma.userAuth.upsert({
@@ -76,7 +77,7 @@ export const loginWithEmail = async ({ email}: LoginWithEmailParams) => {
 
   await redis.set(cacheKey, 1, 'EX', 120);
 
-  const loginToken = await generateToken(user.id);
+  const loginToken = await generateLoginToken(user.id);
 
   await jobsPrisma.job.create({
     data: {
@@ -105,7 +106,7 @@ export const validateLoginToken = async ({
     Create and returns access token with payload session : { sessionId: string,refreshToken: string }
     On the controller level , save access token in user's cookies
   */
- 
+
   if (!process.env.JWT_SECRET) {
     throw new Error('Internal Server Error - Missing Environment Variable');
   }
@@ -153,7 +154,7 @@ export const validateLoginToken = async ({
   const jwtSignedSession = jwt.sign(
     session,
     process.env.JWT_SECRET,
-    { expiresIn: '10s' }, // TODO: Set expiration time while handling refresh token
+    { expiresIn: ACCESS_TOKEN_EXPIRATION }, // TODO: Set expiration time while handling refresh token
   );
 
   return jwtSignedSession;
