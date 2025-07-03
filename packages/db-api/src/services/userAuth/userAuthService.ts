@@ -10,7 +10,7 @@ import {
   UnauthorizedError,
 } from '@/errorHandlers/apiErrors';
 import redis, { generateCacheKey, RedisResource } from '@/redis';
-import { ACCESS_TOKEN_EXPIRATION, LOGIN_TOKEN_EXPIRATION } from '@/constants';
+import { ACCESS_TOKEN_EXPIRATION, LOGIN_TOKEN_EXPIRATION, REFRESH_TOKEN_EXPIRATION } from '@/constants';
 
 interface LoginWithEmailParams {
   email: string;
@@ -137,6 +137,9 @@ export const validateLoginToken = async ({
 
   const sessionId = uuidv4();
   const refreshToken = uuidv4();
+  const refreshTokenExpiresAt = REFRESH_TOKEN_EXPIRATION;
+
+  // TODO decouple refresh token from access token, and add user ID claim
   const session = {
     sessionId,
     refreshToken,
@@ -148,6 +151,7 @@ export const validateLoginToken = async ({
       loginToken: null,
       refreshToken,
       sessionId,
+      refreshTokenExpiresAt
     },
   });
 
@@ -157,7 +161,7 @@ export const validateLoginToken = async ({
     { expiresIn: ACCESS_TOKEN_EXPIRATION }, // TODO: Set expiration time while handling refresh token
   );
 
-  return jwtSignedSession;
+  return {jwtSignedSession , refreshToken};
 };
 
 export const logout = async ({ id }: LogoutParams) => {

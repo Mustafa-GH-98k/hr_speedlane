@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { handleErrorResponse, handleSuccessResponse } from '@/helpers';
 import * as userAuthService from '@/services/userAuth/userAuthService';
-import { COOKIE_ACCESS_TOKEN_EXPIRATION } from '@/constants';
+import { COOKIE_ACCESS_TOKEN_EXPIRATION, COOKIE_REFRESH_TOKEN_EXPIRATION } from '@/constants';
 
 export const loginWithEmail = async (req: Request, res: Response) => {
   const { email } = req.body;
@@ -26,7 +26,7 @@ export const validateLoginToken = async (req: Request, res: Response) => {
   const { loginToken } = req.body;
 
   try {
-    const jwtSignedSession = await userAuthService.validateLoginToken({
+    const {jwtSignedSession , refreshToken} = await userAuthService.validateLoginToken({
       loginToken,
     });
 
@@ -35,6 +35,14 @@ export const validateLoginToken = async (req: Request, res: Response) => {
       secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
       sameSite: 'strict', // Strict CSRF prevention
       maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION, // Cookie expiration time (1 day)
+    });
+
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== 'development',
+      sameSite: 'strict',
+      maxAge: COOKIE_REFRESH_TOKEN_EXPIRATION,
+      // path: '/refresh', //only send on refresh route
     });
 
     return handleSuccessResponse(res, { message: 'Login token validated' });
