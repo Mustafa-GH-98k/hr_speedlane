@@ -20,6 +20,10 @@ interface ValidateLoginTokenParams {
   loginToken: string;
 }
 
+interface RefreshAccessTokenParams {
+  refreshToken: string;
+}
+
 interface LogoutParams {
   id: number;
 }
@@ -163,6 +167,61 @@ export const validateLoginToken = async ({
 
   return {jwtSignedSession , refreshToken};
 };
+
+export const refreshAccessToken = async ({ refreshToken }: RefreshAccessTokenParams)=>{
+  if (!process.env.JWT_SECRET) {
+    throw new Error('Internal Server Error - Missing Environment Variable');
+  }
+
+  if (!refreshToken || refreshToken.length < 10) {
+    throw new BadRequestError('Invalid refresh token');
+  }
+
+  const userAuth = await readPrisma.userAuth.findFirst({
+    where: { refreshToken },
+  });
+
+  if (!userAuth || userAuth.refreshToken !== refreshToken) {
+    throw new UnauthorizedError('Invalid refresh token');
+  }
+
+  if (userAuth.refreshTokenExpiresAt && new Date() > userAuth.refreshTokenExpiresAt) {
+    //invalidate session
+    await writePrisma.userAuth.update({
+      where: { id: userAuth.id },
+      data: {
+        sessionId : null,
+        refreshToken : null
+      },
+    });
+
+    throw new UnauthorizedError('Session has expired');
+  }
+
+  //TODO keep track of previous refresh token
+  const sessionId = userAuth.sessionId;
+  const newRefreshToken = uuidv4(); //rotate refresh token
+  const session = {
+    sessionId,
+    newRefreshToken
+  };
+
+  await writePrisma.userAuth.update({
+    where: { userId: userAuth.userId },
+    data: {
+      refreshToken: newRefreshToken,
+      sessionId,
+    },
+  });
+
+  const jwtSignedSession = jwt.sign(
+    session,
+    process.env.JWT_SECRET,
+    { expiresIn: ACCESS_TOKEN_EXPIRATION},
+  );
+
+  return {jwtSignedSession , newRefreshToken};
+}
 
 export const logout = async ({ id }: LogoutParams) => {
   await writePrisma.userAuth.update({

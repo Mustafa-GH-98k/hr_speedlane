@@ -3,6 +3,7 @@ import {
   loginWithEmail,
   validateLoginToken,
   logout,
+  refreshAccessToken,
 } from '@/controllers/userAuthController';
 import { UserRole } from '@prisma/client';
 import {
@@ -21,5 +22,6 @@ router.post(
 
 router.post('/login', loginWithEmail);
 router.post('/validate-token', validateLoginToken);
+router.get('/refresh-token', refreshAccessToken);
 
 export default router;

@@ -56,6 +56,41 @@ export const validateLoginToken = async (req: Request, res: Response) => {
   }
 };
 
+export const refreshAccessToken = async (req: Request, res: Response) => {
+  //refresh token should be existing in the cookie
+  const refreshToken = req.cookies.refreshToken;
+
+  try {
+    const { jwtSignedSession , newRefreshToken} = await userAuthService.refreshAccessToken({
+      refreshToken
+    });
+
+    res.cookie('session', jwtSignedSession, {
+      httpOnly: true, // cookie inaccessible to JavaScript
+      secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
+      sameSite: 'strict', // Strict CSRF prevention
+      maxAge: 24 * 60 * 60 * 1000, // Cookie expiration time (1 day)
+    });
+
+    res.cookie('refreshToken', newRefreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== 'development',
+      sameSite: 'strict',
+      maxAge: COOKIE_REFRESH_TOKEN_EXPIRATION,
+      // path: '/refresh', //only send on refresh route
+    });
+
+    return handleSuccessResponse(res, { message: 'Token refreshed' });
+  } catch (error) {
+    handleErrorResponse({
+      res,
+      error,
+      message: `Error validating login token`,
+      source: 'userAuthController.validateLoginToken',
+    });
+  }
+}
+
 export const logout = async (req: Request, res: Response) => {
   try {
     await userAuthService.logout({
