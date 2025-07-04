@@ -142,11 +142,17 @@ export const validateLoginToken = async ({
   const sessionId = uuidv4();
   const refreshToken = uuidv4();
   const refreshTokenExpiresAt = REFRESH_TOKEN_EXPIRATION;
+  const userId = userAuth.userId;
+  const userRole = await readPrisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
 
   // TODO decouple refresh token from access token, and add user ID claim
-  const session = {
+  const session_jwt_playload = {
     sessionId,
-    refreshToken,
+    userId,
+    userRole
   };
 
   await writePrisma.userAuth.update({
@@ -159,13 +165,13 @@ export const validateLoginToken = async ({
     },
   });
 
-  const jwtSignedSession = jwt.sign(
-    session,
+  const accessToken = jwt.sign(
+    session_jwt_playload,
     process.env.JWT_SECRET,
     { expiresIn: ACCESS_TOKEN_EXPIRATION }, // TODO: Set expiration time while handling refresh token
   );
 
-  return {jwtSignedSession , refreshToken};
+  return {accessToken , refreshToken};
 };
 
 export const refreshAccessToken = async ({ refreshToken }: RefreshAccessTokenParams)=>{
@@ -201,9 +207,16 @@ export const refreshAccessToken = async ({ refreshToken }: RefreshAccessTokenPar
   //TODO keep track of previous refresh token
   const sessionId = userAuth.sessionId;
   const newRefreshToken = uuidv4(); //rotate refresh token
-  const session = {
+  const userId = userAuth.userId;
+  const userRole = await readPrisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+  
+  const session_jwt_payload = {
     sessionId,
-    newRefreshToken
+    userId,
+    userRole
   };
 
   await writePrisma.userAuth.update({
@@ -214,13 +227,13 @@ export const refreshAccessToken = async ({ refreshToken }: RefreshAccessTokenPar
     },
   });
 
-  const jwtSignedSession = jwt.sign(
-    session,
+  const accessToken = jwt.sign(
+    session_jwt_payload,
     process.env.JWT_SECRET,
     { expiresIn: ACCESS_TOKEN_EXPIRATION},
   );
 
-  return {jwtSignedSession , newRefreshToken};
+  return {accessToken , newRefreshToken};
 }
 
 export const logout = async ({ id }: LogoutParams) => {

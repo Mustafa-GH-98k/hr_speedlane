@@ -26,11 +26,11 @@ export const validateLoginToken = async (req: Request, res: Response) => {
   const { loginToken } = req.body;
 
   try {
-    const {jwtSignedSession , refreshToken} = await userAuthService.validateLoginToken({
+    const {accessToken , refreshToken} = await userAuthService.validateLoginToken({
       loginToken,
     });
 
-    res.cookie('session', jwtSignedSession, {
+    res.cookie('session', accessToken, {
       httpOnly: true, // cookie inaccessible to JavaScript
       secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
       sameSite: 'strict', // Strict CSRF prevention
@@ -61,11 +61,11 @@ export const refreshAccessToken = async (req: Request, res: Response) => {
   const refreshToken = req.cookies.refreshToken;
 
   try {
-    const { jwtSignedSession , newRefreshToken} = await userAuthService.refreshAccessToken({
+    const { accessToken , newRefreshToken} = await userAuthService.refreshAccessToken({
       refreshToken
     });
 
-    res.cookie('session', jwtSignedSession, {
+    res.cookie('session', accessToken, {
       httpOnly: true, // cookie inaccessible to JavaScript
       secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
       sameSite: 'strict', // Strict CSRF prevention
