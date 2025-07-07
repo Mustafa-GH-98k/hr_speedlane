@@ -80,7 +80,7 @@ export const refreshAccessToken = async (req: Request, res: Response) => {
       // path: '/refresh', //only send on refresh route
     });
 
-    return handleSuccessResponse(res, { message: 'Token refreshed' });
+    return handleSuccessResponse(res, { message: 'Token has been refreshed' });
   } catch (error) {
     handleErrorResponse({
       res,

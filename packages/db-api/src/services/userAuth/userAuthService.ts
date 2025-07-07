@@ -30,6 +30,10 @@ interface LogoutParams {
 
 export const generateLoginToken = async (userId: number) => {
   const loginToken = uuidv4();
+  if(process.env.NODE_ENV === 'development') {
+    console.log(`Generated login token: ${loginToken} for userID ${userId}`);
+    
+  }
 
   // Set expiration date to 5 minutes
   const loginTokenExpiresAt = LOGIN_TOKEN_EXPIRATION;
