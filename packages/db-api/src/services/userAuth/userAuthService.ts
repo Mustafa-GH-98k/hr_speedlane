@@ -110,7 +110,7 @@ export const validateLoginToken = async ({
 
   if (userAuth.expiresAt && new Date() > userAuth.expiresAt) {
     await writePrisma.userAuth.update({
-      where: { userId: userAuth.id },
+      where: { userId: userAuth.userId },
       data: {
         loginToken: null,
       },
