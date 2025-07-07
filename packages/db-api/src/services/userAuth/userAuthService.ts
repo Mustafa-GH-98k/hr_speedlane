@@ -148,7 +148,6 @@ export const validateLoginToken = async ({
     select: { role: true },
   });
 
-  // TODO decouple refresh token from access token, and add user ID claim
   const session_jwt_playload = {
     sessionId,
     userId,
@@ -168,7 +167,7 @@ export const validateLoginToken = async ({
   const accessToken = jwt.sign(
     session_jwt_playload,
     process.env.JWT_SECRET,
-    { expiresIn: ACCESS_TOKEN_EXPIRATION }, // TODO: Set expiration time while handling refresh token
+    { expiresIn: ACCESS_TOKEN_EXPIRATION }, 
   );
 
   return {accessToken , refreshToken};
@@ -204,7 +203,7 @@ export const refreshAccessToken = async ({ refreshToken }: RefreshAccessTokenPar
     throw new UnauthorizedError('Session has expired');
   }
 
-  //TODO keep track of previous refresh token
+  //TODO keep track of previous refresh token (next steps , might increase overhead)
   const sessionId = userAuth.sessionId;
   const newRefreshToken = uuidv4(); //rotate refresh token
   const userId = userAuth.userId;
@@ -248,5 +247,3 @@ export const logout = async ({ id }: LogoutParams) => {
 
   return { message: 'Logout Successful' };
 };
-
-export const refreshToken = {}
