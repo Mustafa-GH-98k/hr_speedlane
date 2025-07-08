@@ -1,0 +1,28 @@
+{
+  "name": "rag-demo",
+  "description": "TypeScript RAG system with TimescaleDB",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "insert": "ts-node src/scripts/insertVectors.ts",
+    "search": "ts-node src/scripts/similaritySearch.ts"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "pg": "^8.11.3",
+    "openai": "^4.20.1",
+    "dotenv": "^16.3.1",
+    "uuid": "^9.0.1",
+    "papaparse": "^5.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.8.0",
+    "@types/pg": "^8.10.7",
+    "@types/uuid": "^9.0.6",
+    "@types/papaparse": "^5.3.14",
+    "typescript": "^5.2.2",
+    "ts-node": "^10.9.1"
+  }
+}
