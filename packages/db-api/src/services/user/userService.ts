@@ -22,7 +22,8 @@ interface GetUserByIdParams {
 }
 
 interface CreateUserParams {
-  fullName : string,
+  firstName : string , 
+  lastName : string
   password : string,
   email: string;
   role: UserRole;
@@ -49,7 +50,8 @@ interface UnassignManagerParams {
 
 const minimalSelect = {
   id: true,
-  fullName: true,
+  firstName : true , 
+  lastName : true,
   email: true,
   role: true,
   reportsToId: true,
@@ -132,7 +134,8 @@ export const getUserById = async ({ id }: GetUserByIdParams) => {
     },
     select: {
       id: true,
-      fullName: true,
+      firstName: true,
+      lastName: true,
       email: true,
       role: true,
       reportsToId: true,
@@ -179,7 +182,8 @@ export const activateUser = async ({ id }: ActivateUserParams) => {
 
 export const createUser = async ({
   email,
-  fullName,
+  firstName,
+  lastName,
   password,
   locationId,
   reportsToId,
@@ -210,7 +214,8 @@ export const createUser = async ({
   if (!user) {
     const newUser = await writePrisma.user.create({
       data: {
-        fullName,
+        firstName,
+        lastName,
         password,
         email,
         role,
@@ -239,7 +244,8 @@ export const createUser = async ({
 export const updateUser = async ({
   id,
   email,
-  fullName,
+  firstName,
+  lastName,
   locationId,
   reportsToId,
   role,
@@ -258,7 +264,8 @@ export const updateUser = async ({
     const updatedUser = await writePrisma.user.update({
       where: { id },
       data: {
-        fullName,
+        firstName,
+        lastName,
         email,
         role,
         locationId,

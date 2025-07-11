@@ -61,7 +61,8 @@ export const getUserById = async (req: Request, res: Response) => {
 
 export const createUser = async (req: Request, res: Response) => {
   const {
-    fullName,
+    firstName,
+    lastName,
     password,
     email,
     role,
@@ -72,7 +73,8 @@ export const createUser = async (req: Request, res: Response) => {
 
   try {
     const response = await userService.createUser({
-      fullName,
+      firstName,
+      lastName,
       password,
       email,
       role,
@@ -134,7 +136,8 @@ export const unassignManager = async (req: Request, res: Response) => {
 export const updateUser = async (req: Request, res: Response) => {
   const { id } = req.params;
   const {
-    fullName,
+    firstName,
+    lastName,
     email,
     role,
     locationId,
@@ -145,7 +148,8 @@ export const updateUser = async (req: Request, res: Response) => {
   try {
     const response = await userService.updateUser({
       id: Number(id),
-      fullName,
+      firstName,
+      lastName,
       email,
       role,
       locationId,

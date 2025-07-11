@@ -5,7 +5,8 @@ import bcrypt from 'bcrypt';
 
 
 type FakeUser = {
-  fullName: string;
+  firstName : string,
+  lastName : string,
   email: string;
   password: string;
   locationId: number;
@@ -21,7 +22,8 @@ const generateFakeUsers = (count: number): FakeUser[] => {
 
 
   return Array.from({ length: count }, () => ({
-    fullName: faker.person.fullName(),
+    firstName: faker.person.firstName(),
+    lastName: faker.person.lastName(),
     email: faker.internet.email(),
     password: hashPassword(faker.internet.password({ length: 12 })),
     locationId: faker.helpers.arrayElement([1, 2, 3]),
@@ -35,7 +37,8 @@ const generateFakeUsers = (count: number): FakeUser[] => {
 const users = [
   ...generateFakeUsers(90),
   {
-    fullName: 'Admin Test',
+    firstName: 'Admin',
+    lastName: 'Test',
     email: 'admin@test.com',
     password: hashPassword('password123'),
     locationId: 1,
@@ -44,7 +47,8 @@ const users = [
     role: UserRole.ADMIN,
   },
   {
-    fullName: 'Manager Test',
+    firstName: 'Manager',
+    lastName: 'Test',
     email: 'manager@test.com',
     password: hashPassword('password123'),
     locationId: 1,
@@ -53,7 +57,8 @@ const users = [
     role: UserRole.MANAGER,
   },
   {
-    fullName: 'Employee Test',
+    firstName: 'Employee',
+    lastName: 'Test',
     email: 'employee@test.com',
     password: hashPassword('password123'),
     locationId: 1,
@@ -124,9 +129,8 @@ export const seedUsers = async () => {
       users.map((user) =>
         prisma.user.create({
           data: {
-            // firstName: user.firstName,
-            // lastName: user.lastName,
-            fullName : user.fullName,
+            firstName: user.firstName,
+            lastName: user.lastName,
             password : user.password,
             email: user.email,
             locationId: user.locationId,
