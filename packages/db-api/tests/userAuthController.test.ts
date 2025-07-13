@@ -83,6 +83,10 @@ describe('User Auth Controller', () => {
     });
 
     it('should return 401 and invalidate the session when refresh token is invalid', async () => {
+      const initialUserAuthRecord = await readPrisma.userAuth.findUnique({
+        where: { userId: adminUserId },
+        select: { refreshTokenExpiresAt: true , refreshToken: true , sessionId: true}, 
+      })
       // expire the token in DB
       await writePrisma.userAuth.update({
         where: { userId: adminUserId },
@@ -102,6 +106,16 @@ describe('User Auth Controller', () => {
 
       expect(userAuth?.refreshToken).toBeNull();
       expect(userAuth?.sessionId).toBeNull();
+
+      //cleanup
+      await writePrisma.userAuth.update({
+        where: { userId: adminUserId },
+        data: {
+          refreshTokenExpiresAt: initialUserAuthRecord?.refreshTokenExpiresAt,
+          refreshToken: initialUserAuthRecord?.refreshToken,
+          sessionId: initialUserAuthRecord?.sessionId
+        },
+      });
     });
   });
 });

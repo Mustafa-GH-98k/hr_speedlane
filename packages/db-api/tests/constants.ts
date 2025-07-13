@@ -1,7 +1,7 @@
 export enum RoleToUserId {
-  ADMIN = 91,
-  MANAGER = 92,
-  EMPLOYEE = 93,
+  ADMIN = 1,
+  MANAGER = 5,
+  EMPLOYEE = 20,
 }
 
 export type Cookies = {
