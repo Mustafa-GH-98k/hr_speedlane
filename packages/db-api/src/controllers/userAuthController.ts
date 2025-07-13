@@ -1,13 +1,17 @@
 import { Request, Response } from 'express';
 import { handleErrorResponse, handleSuccessResponse } from '@/helpers';
-import * as userService from '@/services/userAuth/userAuthService';
+import * as userAuthService from '@/services/userAuth/userAuthService';
+import {
+  COOKIE_ACCESS_TOKEN_EXPIRATION,
+  COOKIE_REFRESH_TOKEN_EXPIRATION,
+} from '@/constants';
 
 export const loginWithEmail = async (req: Request, res: Response) => {
   const { email } = req.body;
   console.log(`Login attempt with email: ${email}`);
 
   try {
-    const response = await userService.loginWithEmail({
+    const response = await userAuthService.loginWithEmail({
       email,
     });
     return handleSuccessResponse(res, response);
@@ -25,15 +29,24 @@ export const validateLoginToken = async (req: Request, res: Response) => {
   const { loginToken } = req.body;
 
   try {
-    const jwtSignedSession = await userService.validateLoginToken({
-      loginToken,
-    });
+    const { accessToken, refreshToken } =
+      await userAuthService.validateLoginToken({
+        loginToken,
+      });
 
-    res.cookie('session', jwtSignedSession, {
+    res.cookie('session', accessToken, {
       httpOnly: true, // cookie inaccessible to JavaScript
       secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
       sameSite: 'strict', // Strict CSRF prevention
-      maxAge: 24 * 60 * 60 * 1000, // Cookie expiration time (1 day)
+      maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION,
+    });
+
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== 'development',
+      sameSite: 'strict',
+      maxAge: COOKIE_REFRESH_TOKEN_EXPIRATION,
+      // path: '/refresh', //only send on refresh route
     });
 
     return handleSuccessResponse(res, { message: 'Login token validated' });
@@ -47,9 +60,45 @@ export const validateLoginToken = async (req: Request, res: Response) => {
   }
 };
 
+export const refreshAccessToken = async (req: Request, res: Response) => {
+  //refresh token should be existing in the cookie
+  const refreshToken = req.cookies.refreshToken;
+
+  try {
+    const { accessToken, newRefreshToken } =
+      await userAuthService.refreshAccessToken({
+        refreshToken,
+      });
+
+    res.cookie('session', accessToken, {
+      httpOnly: true, // cookie inaccessible to JavaScript
+      secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
+      sameSite: 'strict', // Strict CSRF prevention
+      maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION,
+    });
+
+    res.cookie('refreshToken', newRefreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== 'development',
+      sameSite: 'strict',
+      maxAge: COOKIE_REFRESH_TOKEN_EXPIRATION,
+      // path: '/refresh', //only send on refresh route
+    });
+
+    return handleSuccessResponse(res, { message: 'Token has been refreshed' });
+  } catch (error) {
+    handleErrorResponse({
+      res,
+      error,
+      message: `Error refreshing access token`,
+      source: 'userAuthController.refreshAccessToken',
+    });
+  }
+};
+
 export const logout = async (req: Request, res: Response) => {
   try {
-    await userService.logout({
+    await userAuthService.logout({
       id: req.body.user.id as number,
     });
 

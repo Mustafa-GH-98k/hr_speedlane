@@ -1,6 +1,5 @@
 import { readPrisma, writePrisma, jobsPrisma } from '@/prisma';
 import { v4 as uuidv4 } from 'uuid';
-import { addMinutes } from 'date-fns';
 import { JobStatus, JobType } from '@prisma/client';
 import jwt from 'jsonwebtoken';
 import {
@@ -10,6 +9,11 @@ import {
   UnauthorizedError,
 } from '@/errorHandlers/apiErrors';
 import redis, { generateCacheKey, RedisResource } from '@/redis';
+import {
+  ACCESS_TOKEN_EXPIRATION,
+  LOGIN_TOKEN_EXPIRATION,
+  REFRESH_TOKEN_EXPIRATION,
+} from '@/constants';
 
 interface LoginWithEmailParams {
   email: string;
@@ -19,27 +23,34 @@ interface ValidateLoginTokenParams {
   loginToken: string;
 }
 
+interface RefreshAccessTokenParams {
+  refreshToken: string;
+}
+
 interface LogoutParams {
   id: number;
 }
 
-export const generateToken = async (userId: number) => {
+export const generateLoginToken = async (userId: number) => {
   const loginToken = uuidv4();
+  if (process.env.NODE_ENV === 'development') {
+    console.log(`Generated login token: ${loginToken} for userID ${userId}`);
+  }
 
   // Set expiration date to 5 minutes
-  const expiresAt = addMinutes(new Date(), 5);
+  const loginTokenExpiresAt = LOGIN_TOKEN_EXPIRATION;
 
   // Store the token in the UserAuth table
   await writePrisma.userAuth.upsert({
     where: { userId: userId },
     update: {
       loginToken,
-      expiresAt,
+      loginTokenExpiresAt,
     },
     create: {
       userId: userId,
       loginToken,
-      expiresAt,
+      loginTokenExpiresAt,
     },
   });
 
@@ -47,6 +58,12 @@ export const generateToken = async (userId: number) => {
 };
 
 export const loginWithEmail = async ({ email }: LoginWithEmailParams) => {
+  /* 
+    Generates a login token lasting 5 minutes
+    Dispatches a job to send a magic link to the user
+    Follows an optimistic approach returning that the email was successfully sent
+  */
+
   if (!email) {
     throw new BadRequestError('Email is required');
   }
@@ -69,7 +86,7 @@ export const loginWithEmail = async ({ email }: LoginWithEmailParams) => {
 
   await redis.set(cacheKey, 1, 'EX', 120);
 
-  const loginToken = await generateToken(user.id);
+  const loginToken = await generateLoginToken(user.id);
 
   await jobsPrisma.job.create({
     data: {
@@ -91,6 +108,13 @@ export const loginWithEmail = async ({ email }: LoginWithEmailParams) => {
 export const validateLoginToken = async ({
   loginToken,
 }: ValidateLoginTokenParams) => {
+  /*
+    Validates login token
+    Generate session + refresh token for user in DB
+    Create and returns access token with payload session : { sessionId: string,refreshToken: string }
+    On the controller level , save access token in user's cookies
+  */
+
   if (!process.env.JWT_SECRET) {
     throw new Error('Internal Server Error - Missing Environment Variable');
   }
@@ -108,7 +132,10 @@ export const validateLoginToken = async ({
     throw new UnauthorizedError('Invalid login token');
   }
 
-  if (userAuth.expiresAt && new Date() > userAuth.expiresAt) {
+  if (
+    userAuth.loginTokenExpiresAt &&
+    new Date() > userAuth.loginTokenExpiresAt
+  ) {
     await writePrisma.userAuth.update({
       where: { userId: userAuth.userId },
       data: {
@@ -121,9 +148,17 @@ export const validateLoginToken = async ({
 
   const sessionId = uuidv4();
   const refreshToken = uuidv4();
-  const session = {
+  const refreshTokenExpiresAt = REFRESH_TOKEN_EXPIRATION;
+  const userId = userAuth.userId;
+  const userRole = await readPrisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+
+  const session_jwt_playload = {
     sessionId,
-    refreshToken,
+    userId,
+    userRole,
   };
 
   await writePrisma.userAuth.update({
@@ -132,16 +167,80 @@ export const validateLoginToken = async ({
       loginToken: null,
       refreshToken,
       sessionId,
+      refreshTokenExpiresAt,
     },
   });
 
-  const jwtSignedSession = jwt.sign(
-    session,
-    process.env.JWT_SECRET,
-    { expiresIn: '24h' }, // TODO: Set expiration time while handling refresh token
-  );
+  const accessToken = jwt.sign(session_jwt_playload, process.env.JWT_SECRET, {
+    expiresIn: ACCESS_TOKEN_EXPIRATION,
+  });
 
-  return jwtSignedSession;
+  return { accessToken, refreshToken };
+};
+
+export const refreshAccessToken = async ({
+  refreshToken,
+}: RefreshAccessTokenParams) => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error('Internal Server Error - Missing Environment Variable');
+  }
+
+  if (!refreshToken || refreshToken.length < 10) {
+    throw new BadRequestError('Invalid refresh token');
+  }
+
+  const userAuth = await readPrisma.userAuth.findFirst({
+    where: { refreshToken },
+  });
+
+  if (!userAuth || userAuth.refreshToken !== refreshToken) {
+    throw new UnauthorizedError('Invalid refresh token');
+  }
+
+  if (
+    userAuth.refreshTokenExpiresAt &&
+    new Date() > userAuth.refreshTokenExpiresAt
+  ) {
+    //invalidate session
+    await writePrisma.userAuth.update({
+      where: { id: userAuth.id },
+      data: {
+        sessionId: null,
+        refreshToken: null,
+      },
+    });
+
+    throw new UnauthorizedError('Session has expired');
+  }
+
+  //TODO keep track of previous refresh token (next steps , might increase overhead)
+  const sessionId = userAuth.sessionId;
+  const newRefreshToken = uuidv4(); //rotate refresh token
+  const userId = userAuth.userId;
+  const userRole = await readPrisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+
+  const session_jwt_payload = {
+    sessionId,
+    userId,
+    userRole,
+  };
+
+  await writePrisma.userAuth.update({
+    where: { userId: userAuth.userId },
+    data: {
+      refreshToken: newRefreshToken,
+      sessionId,
+    },
+  });
+
+  const accessToken = jwt.sign(session_jwt_payload, process.env.JWT_SECRET, {
+    expiresIn: ACCESS_TOKEN_EXPIRATION,
+  });
+
+  return { accessToken, newRefreshToken };
 };
 
 export const logout = async ({ id }: LogoutParams) => {

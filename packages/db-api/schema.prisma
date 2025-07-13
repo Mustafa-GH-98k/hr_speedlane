@@ -135,7 +135,8 @@ model UserAuth {
   loginToken   String?
   refreshToken String?
   sessionId    String?
-  expiresAt    DateTime? // login token expiration date
+  loginTokenExpiresAt    DateTime? // login token expiration date
+  refreshTokenExpiresAt DateTime? // refresh token expiration date
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 

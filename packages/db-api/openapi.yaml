@@ -90,6 +90,54 @@ paths:
                   message:
                     type: string
                     example: 'Login token is valid'
+  /refresh-token:
+    get:
+      summary: Refresh an access token
+      tags:
+        - Authentication
+      security:
+        - cookieAuth: []
+      responses:
+        200:
+          description:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Token has been refreshed'
+        400:
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Request is invalid'
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Unauthorized'
+        500:
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Something went wrong'
   /logout:
     post:
       summary: User logout
