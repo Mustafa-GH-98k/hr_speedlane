@@ -34,7 +34,7 @@ export const validateLoginToken = async (req: Request, res: Response) => {
       httpOnly: true, // cookie inaccessible to JavaScript
       secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
       sameSite: 'strict', // Strict CSRF prevention
-      maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION, // Cookie expiration time (1 day)
+      maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION,
     });
 
     res.cookie('refreshToken', refreshToken, {
@@ -69,7 +69,7 @@ export const refreshAccessToken = async (req: Request, res: Response) => {
       httpOnly: true, // cookie inaccessible to JavaScript
       secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
       sameSite: 'strict', // Strict CSRF prevention
-      maxAge: 24 * 60 * 60 * 1000, // Cookie expiration time (1 day)
+      maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION, 
     });
 
     res.cookie('refreshToken', newRefreshToken, {
@@ -85,8 +85,8 @@ export const refreshAccessToken = async (req: Request, res: Response) => {
     handleErrorResponse({
       res,
       error,
-      message: `Error validating login token`,
-      source: 'userAuthController.validateLoginToken',
+      message: `Error refreshing access token`,
+      source: 'userAuthController.refreshAccessToken',
     });
   }
 }
