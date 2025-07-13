@@ -37,7 +37,7 @@ export const teardown = async () => {
   }
 };
 
-const getAuthCookie = async (userId = RoleToUserId.ADMIN, serverApp = app) => {
+export const getAuthCookie = async (userId = RoleToUserId.ADMIN, serverApp = app) => {
   try {
     const token = await generateLoginToken(userId);
     const response = await request(serverApp)
@@ -60,12 +60,42 @@ const getAuthCookie = async (userId = RoleToUserId.ADMIN, serverApp = app) => {
 /**
  * Takes an array of raw HTTP response cookies and parses them into a Record<string, string> of cookie names to their values
  */
-const parseCookies = (rawCookies: string[]) => {
+export const parseCookies = (rawCookies: string[]) => {
   const cookies: Record<string, string> = {};
+
   rawCookies.forEach(cookieStr => {
-    const [cookiePair]: string[] = cookieStr.split(';');
-    const [name]: string[] = cookiePair.split('=');
+    const [cookiePair] = cookieStr.split(';');
+    const [name , _] = cookiePair.split('=');
     cookies[name.trim()] = cookieStr.trim(); 
   });
+  
   return cookies;
 };
+
+/*
+Given a full cookie stringi it returns the value of said cookie
+*/
+export const getCookieValue = (cookieStr : string) => {
+  const [cookiePair] = cookieStr.split(';');
+  const [_ , value] = cookiePair.split('='); 
+  
+  return value;
+}
+
+export const logResponse = (res: request.Response)=> {
+  console.log("\n\n ---------------RESPONSE :-----------------------")
+  console.log({
+    status: res.statusCode,
+    body: res.body,
+    headers: res.headers,
+    cookies: res.headers['set-cookie']
+  });
+}
+
+/*
+  Normalizes the set-cookie header into an array
+*/
+export const normalizeSetCookieHeader = (header: string[] | string | undefined): string[] =>{
+  if (!header) return [];
+  return Array.isArray(header) ? header : [header];
+}

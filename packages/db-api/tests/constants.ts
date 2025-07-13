@@ -9,7 +9,7 @@ export type Cookies = {
   refreshToken: string;
 };
 
-export type RoleCookies = {
+export type RoleToCookies = {
   adminCookie: Cookies;
   employeeCookie: Cookies;
   managerCookie: Cookies;
