@@ -1,6 +1,5 @@
 import { readPrisma, writePrisma, jobsPrisma } from '@/prisma';
 import { v4 as uuidv4 } from 'uuid';
-import { addMinutes } from 'date-fns';
 import { JobStatus, JobType } from '@prisma/client';
 import jwt from 'jsonwebtoken';
 import {
@@ -10,7 +9,11 @@ import {
   UnauthorizedError,
 } from '@/errorHandlers/apiErrors';
 import redis, { generateCacheKey, RedisResource } from '@/redis';
-import { ACCESS_TOKEN_EXPIRATION, LOGIN_TOKEN_EXPIRATION, REFRESH_TOKEN_EXPIRATION } from '@/constants';
+import {
+  ACCESS_TOKEN_EXPIRATION,
+  LOGIN_TOKEN_EXPIRATION,
+  REFRESH_TOKEN_EXPIRATION,
+} from '@/constants';
 
 interface LoginWithEmailParams {
   email: string;
@@ -30,9 +33,8 @@ interface LogoutParams {
 
 export const generateLoginToken = async (userId: number) => {
   const loginToken = uuidv4();
-  if(process.env.NODE_ENV === 'development') {
+  if (process.env.NODE_ENV === 'development') {
     console.log(`Generated login token: ${loginToken} for userID ${userId}`);
-    
   }
 
   // Set expiration date to 5 minutes
@@ -55,8 +57,7 @@ export const generateLoginToken = async (userId: number) => {
   return loginToken;
 };
 
-export const loginWithEmail = async ({ email}: LoginWithEmailParams) => {
-  
+export const loginWithEmail = async ({ email }: LoginWithEmailParams) => {
   /* 
     Generates a login token lasting 5 minutes
     Dispatches a job to send a magic link to the user
@@ -107,7 +108,6 @@ export const loginWithEmail = async ({ email}: LoginWithEmailParams) => {
 export const validateLoginToken = async ({
   loginToken,
 }: ValidateLoginTokenParams) => {
-
   /*
     Validates login token
     Generate session + refresh token for user in DB
@@ -132,7 +132,10 @@ export const validateLoginToken = async ({
     throw new UnauthorizedError('Invalid login token');
   }
 
-  if (userAuth.loginTokenExpiresAt && new Date() > userAuth.loginTokenExpiresAt) {
+  if (
+    userAuth.loginTokenExpiresAt &&
+    new Date() > userAuth.loginTokenExpiresAt
+  ) {
     await writePrisma.userAuth.update({
       where: { userId: userAuth.userId },
       data: {
@@ -155,7 +158,7 @@ export const validateLoginToken = async ({
   const session_jwt_playload = {
     sessionId,
     userId,
-    userRole
+    userRole,
   };
 
   await writePrisma.userAuth.update({
@@ -164,20 +167,20 @@ export const validateLoginToken = async ({
       loginToken: null,
       refreshToken,
       sessionId,
-      refreshTokenExpiresAt
+      refreshTokenExpiresAt,
     },
   });
 
-  const accessToken = jwt.sign(
-    session_jwt_playload,
-    process.env.JWT_SECRET,
-    { expiresIn: ACCESS_TOKEN_EXPIRATION }, 
-  );
+  const accessToken = jwt.sign(session_jwt_playload, process.env.JWT_SECRET, {
+    expiresIn: ACCESS_TOKEN_EXPIRATION,
+  });
 
-  return {accessToken , refreshToken};
+  return { accessToken, refreshToken };
 };
 
-export const refreshAccessToken = async ({ refreshToken }: RefreshAccessTokenParams)=>{
+export const refreshAccessToken = async ({
+  refreshToken,
+}: RefreshAccessTokenParams) => {
   if (!process.env.JWT_SECRET) {
     throw new Error('Internal Server Error - Missing Environment Variable');
   }
@@ -194,13 +197,16 @@ export const refreshAccessToken = async ({ refreshToken }: RefreshAccessTokenPar
     throw new UnauthorizedError('Invalid refresh token');
   }
 
-  if (userAuth.refreshTokenExpiresAt && new Date() > userAuth.refreshTokenExpiresAt) {
+  if (
+    userAuth.refreshTokenExpiresAt &&
+    new Date() > userAuth.refreshTokenExpiresAt
+  ) {
     //invalidate session
     await writePrisma.userAuth.update({
       where: { id: userAuth.id },
       data: {
-        sessionId : null,
-        refreshToken : null
+        sessionId: null,
+        refreshToken: null,
       },
     });
 
@@ -215,11 +221,11 @@ export const refreshAccessToken = async ({ refreshToken }: RefreshAccessTokenPar
     where: { id: userId },
     select: { role: true },
   });
-  
+
   const session_jwt_payload = {
     sessionId,
     userId,
-    userRole
+    userRole,
   };
 
   await writePrisma.userAuth.update({
@@ -230,14 +236,12 @@ export const refreshAccessToken = async ({ refreshToken }: RefreshAccessTokenPar
     },
   });
 
-  const accessToken = jwt.sign(
-    session_jwt_payload,
-    process.env.JWT_SECRET,
-    { expiresIn: ACCESS_TOKEN_EXPIRATION},
-  );
+  const accessToken = jwt.sign(session_jwt_payload, process.env.JWT_SECRET, {
+    expiresIn: ACCESS_TOKEN_EXPIRATION,
+  });
 
-  return {accessToken , newRefreshToken};
-}
+  return { accessToken, newRefreshToken };
+};
 
 export const logout = async ({ id }: LogoutParams) => {
   await writePrisma.userAuth.update({

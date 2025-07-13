@@ -1,7 +1,10 @@
 import { Request, Response } from 'express';
 import { handleErrorResponse, handleSuccessResponse } from '@/helpers';
 import * as userAuthService from '@/services/userAuth/userAuthService';
-import { COOKIE_ACCESS_TOKEN_EXPIRATION, COOKIE_REFRESH_TOKEN_EXPIRATION } from '@/constants';
+import {
+  COOKIE_ACCESS_TOKEN_EXPIRATION,
+  COOKIE_REFRESH_TOKEN_EXPIRATION,
+} from '@/constants';
 
 export const loginWithEmail = async (req: Request, res: Response) => {
   const { email } = req.body;
@@ -26,9 +29,10 @@ export const validateLoginToken = async (req: Request, res: Response) => {
   const { loginToken } = req.body;
 
   try {
-    const {accessToken , refreshToken} = await userAuthService.validateLoginToken({
-      loginToken,
-    });
+    const { accessToken, refreshToken } =
+      await userAuthService.validateLoginToken({
+        loginToken,
+      });
 
     res.cookie('session', accessToken, {
       httpOnly: true, // cookie inaccessible to JavaScript
@@ -61,15 +65,16 @@ export const refreshAccessToken = async (req: Request, res: Response) => {
   const refreshToken = req.cookies.refreshToken;
 
   try {
-    const { accessToken , newRefreshToken} = await userAuthService.refreshAccessToken({
-      refreshToken
-    });
+    const { accessToken, newRefreshToken } =
+      await userAuthService.refreshAccessToken({
+        refreshToken,
+      });
 
     res.cookie('session', accessToken, {
       httpOnly: true, // cookie inaccessible to JavaScript
       secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
       sameSite: 'strict', // Strict CSRF prevention
-      maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION, 
+      maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION,
     });
 
     res.cookie('refreshToken', newRefreshToken, {
@@ -89,7 +94,7 @@ export const refreshAccessToken = async (req: Request, res: Response) => {
       source: 'userAuthController.refreshAccessToken',
     });
   }
-}
+};
 
 export const logout = async (req: Request, res: Response) => {
   try {

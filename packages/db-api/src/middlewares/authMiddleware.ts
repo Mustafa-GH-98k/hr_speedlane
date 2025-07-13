@@ -74,11 +74,10 @@ export const authMiddleware = async (
 
     req.body.user = user;
 
-    if(process.env.NODE_ENV === 'test'){
-      
-      console.log("ACESS TOKEN PLAYLOAD : ",decoded);
+    if (process.env.NODE_ENV === 'test') {
+      console.log('ACESS TOKEN PLAYLOAD : ', decoded);
     }
-    
+
     next();
   } catch (error) {
     return handleErrorResponse({

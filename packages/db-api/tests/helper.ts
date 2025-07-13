@@ -2,7 +2,7 @@ import request from 'supertest';
 import { generateLoginToken } from '@/services/userAuth/userAuthService';
 import { app, resourceManager, server } from '@/index';
 import { RoleToUserId } from './constants';
-import path, { parse } from 'path';
+import path from 'path';
 import fs from 'fs';
 
 export const setupTestEnvironment = async () => {
@@ -37,7 +37,10 @@ export const teardown = async () => {
   }
 };
 
-export const getAuthCookie = async (userId = RoleToUserId.ADMIN, serverApp = app) => {
+export const getAuthCookie = async (
+  userId = RoleToUserId.ADMIN,
+  serverApp = app,
+) => {
   try {
     const token = await generateLoginToken(userId);
     const response = await request(serverApp)
@@ -45,8 +48,8 @@ export const getAuthCookie = async (userId = RoleToUserId.ADMIN, serverApp = app
       .send({ loginToken: token });
 
     const rawCookies = Array.isArray(response.headers['set-cookie'])
-    ? response.headers['set-cookie']
-    : [response.headers['set-cookie']];
+      ? response.headers['set-cookie']
+      : [response.headers['set-cookie']];
 
     const cookies = parseCookies(rawCookies);
 
@@ -63,39 +66,41 @@ export const getAuthCookie = async (userId = RoleToUserId.ADMIN, serverApp = app
 export const parseCookies = (rawCookies: string[]) => {
   const cookies: Record<string, string> = {};
 
-  rawCookies.forEach(cookieStr => {
+  rawCookies.forEach((cookieStr) => {
     const [cookiePair] = cookieStr.split(';');
-    const [name , _] = cookiePair.split('=');
-    cookies[name.trim()] = cookieStr.trim(); 
+    const [name, _] = cookiePair.split('=');
+    cookies[name.trim()] = cookieStr.trim();
   });
-  
+
   return cookies;
 };
 
 /*
 Given a full cookie stringi it returns the value of said cookie
 */
-export const getCookieValue = (cookieStr : string) => {
+export const getCookieValue = (cookieStr: string) => {
   const [cookiePair] = cookieStr.split(';');
-  const [_ , value] = cookiePair.split('='); 
-  
-  return value;
-}
+  const [_, value] = cookiePair.split('=');
 
-export const logResponse = (res: request.Response)=> {
-  console.log("\n\n ---------------RESPONSE :-----------------------")
+  return value;
+};
+
+export const logResponse = (res: request.Response) => {
+  console.log('\n\n ---------------RESPONSE :-----------------------');
   console.log({
     status: res.statusCode,
     body: res.body,
     headers: res.headers,
-    cookies: res.headers['set-cookie']
+    cookies: res.headers['set-cookie'],
   });
-}
+};
 
 /*
   Normalizes the set-cookie header into an array
 */
-export const normalizeSetCookieHeader = (header: string[] | string | undefined): string[] =>{
+export const normalizeSetCookieHeader = (
+  header: string[] | string | undefined,
+): string[] => {
   if (!header) return [];
   return Array.isArray(header) ? header : [header];
-}
+};
