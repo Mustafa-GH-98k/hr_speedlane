@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { app } from '@/index';
-import { writePrisma, readPrisma } from '../src/prisma'; // adjust if needed
+import { writePrisma, readPrisma, jobsPrisma } from '@/prisma'; // adjust if needed
 import jwt from 'jsonwebtoken';
 import { RoleToCookies, Cookies } from './constants';
 import {
@@ -10,6 +10,7 @@ import {
   normalizeSetCookieHeader,
 } from './helper';
 import { RoleToUserId } from './constants';
+import redis from '@/redis';
 
 if (!process.env.JWT_SECRET) {
   throw new Error('Internal Server Error - Missing Environment Variable');
@@ -19,6 +20,10 @@ const adminUserId = RoleToUserId.ADMIN;
 let request_cookies: RoleToCookies;
 
 describe('User Auth Controller', () => {
+  afterAll(async () => {
+    await redis.quit();
+  });
+
   describe('GET /api/v1/refresh-token', () => {
     let initialRefreshToken: string;
     let initialAccessToken: string;
@@ -85,8 +90,12 @@ describe('User Auth Controller', () => {
     it('should return 401 and invalidate the session when refresh token is invalid', async () => {
       const initialUserAuthRecord = await readPrisma.userAuth.findUnique({
         where: { userId: adminUserId },
-        select: { refreshTokenExpiresAt: true , refreshToken: true , sessionId: true}, 
-      })
+        select: {
+          refreshTokenExpiresAt: true,
+          refreshToken: true,
+          sessionId: true,
+        },
+      });
       // expire the token in DB
       await writePrisma.userAuth.update({
         where: { userId: adminUserId },
@@ -113,9 +122,62 @@ describe('User Auth Controller', () => {
         data: {
           refreshTokenExpiresAt: initialUserAuthRecord?.refreshTokenExpiresAt,
           refreshToken: initialUserAuthRecord?.refreshToken,
-          sessionId: initialUserAuthRecord?.sessionId
+          sessionId: initialUserAuthRecord?.sessionId,
         },
       });
+    });
+  });
+
+  describe('POST /api/v1/login', () => {
+    const adminEmail = 'manager@test.com';
+    const adminPassword = 'password123';
+    const wrongPassword = 'WrongPass456!';
+    const cacheKey = `login-attempt:email:manager@test.com`;
+
+    // successful login  + creation of jobs
+    it('should login successfully and set redis key and create job', async () => {
+      const res = await request(app)
+        .post('/api/v1/login')
+        .send({ email: adminEmail, password: adminPassword });
+
+      expect(res.status).toBe(201);
+
+      const redisValue = await redis.get(cacheKey);
+      expect(redisValue).toBe('1');
+
+      const jobs = await jobsPrisma.job.findMany({
+        where: { email: adminEmail },
+      });
+      expect(jobs.length).toBe(1);
+      expect(jobs[0].type).toBe('SEND_LOGIN_EMAIL');
+      expect(jobs[0].payload).toHaveProperty('token');
+
+      // cleanup
+      await redis.del(cacheKey);
+      await global.prisma.job.deleteMany({});
+    });
+
+    // rate limiting
+    it('should rate limit login attempts', async () => {
+      await redis.set(cacheKey, '1');
+
+      const res = await request(app)
+        .post('/api/v1/login')
+        .send({ email: adminEmail, password: adminPassword });
+
+      expect(res.status).toBe(429);
+
+      // cleanup
+      await redis.del(cacheKey);
+    });
+
+    // failed login
+    it('should return 401 for invalid credentials', async () => {
+      const res = await request(app)
+        .post('/api/v1/login')
+        .send({ email: adminEmail, password: wrongPassword });
+
+      expect(res.status).toBe(401);
     });
   });
 });

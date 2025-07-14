@@ -4,12 +4,24 @@ import { app, resourceManager, server } from '@/index';
 import { RoleToUserId } from './constants';
 import path from 'path';
 import fs from 'fs';
+import { PrismaClient } from '@prisma/client';
 
 export const setupTestEnvironment = async () => {
   const adminCookie = await getAuthCookie(RoleToUserId.ADMIN, app);
   const employeeCookie = await getAuthCookie(RoleToUserId.EMPLOYEE, app);
   const managerCookie = await getAuthCookie(RoleToUserId.MANAGER, app);
   const tempFilePath = path.resolve(__dirname, 'cookies.json');
+
+  const prisma = new PrismaClient({
+    datasources: {
+      db: {
+        url: process.env.DATABASE_URL,
+      },
+    },
+  });
+
+  await prisma.$connect();
+  global.prisma = prisma;
 
   fs.writeFileSync(
     tempFilePath,
@@ -35,6 +47,9 @@ export const teardown = async () => {
       }
     });
   }
+
+  const prisma = global.prisma;
+  await prisma?.$disconnect();
 };
 
 export const getAuthCookie = async (
