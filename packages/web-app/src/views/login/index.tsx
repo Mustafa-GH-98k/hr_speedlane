@@ -19,6 +19,7 @@ import {
 
 const Login = () => {
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -36,7 +37,7 @@ const Login = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.post(`${API_URL}/login`, { email });
+      const response = await axios.post(`${API_URL}/login`, { email , password});
 
       if (isResponseSuccessful(response)) {
         setMessage(response.data.message);
@@ -101,8 +102,16 @@ const Login = () => {
                     <Icon icon='check' height={12} width={12} />
                   ) : null
                 }
-                error={error ?? undefined}
                 inputWrapperClassName='[&_input]:border [&_input]:border-transparent [&_input:focus]:border-blue-500'
+              />
+              <Input
+                id='password'
+                type='password'
+                label='Your password'
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                error={error ?? undefined}
               />
               <Button
                 className='mt-8 text-lg leading-lg py-5 font-bold'
