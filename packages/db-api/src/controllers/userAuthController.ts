@@ -110,6 +110,13 @@ export const logout = async (req: Request, res: Response) => {
       maxAge: 0, // Expire the cookie
     });
 
+    res.cookie('refreshToken', '', {
+      httpOnly: true, // cookie inaccessible to JavaScript
+      secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
+      sameSite: 'strict', // Strict CSRF prevention
+      maxAge: 0, // Expire the cookie
+    });
+
     return handleSuccessResponse(res, { message: 'Logout Successful' });
   } catch (err) {
     return handleErrorResponse({
