@@ -3,10 +3,9 @@ import { writePrisma } from '../prisma';
 import { faker } from '@faker-js/faker';
 import bcrypt from 'bcrypt';
 
-
 type FakeUser = {
-  firstName : string,
-  lastName : string,
+  firstName: string;
+  lastName: string;
   email: string;
   password: string;
   locationId: number;
@@ -20,7 +19,6 @@ const hashPassword = (password: string) => bcrypt.hashSync(password, 10);
 const generateFakeUsers = (count: number): FakeUser[] => {
   const roles = Object.values(UserRole);
 
-
   return Array.from({ length: count }, () => ({
     firstName: faker.person.firstName(),
     lastName: faker.person.lastName(),
@@ -32,7 +30,6 @@ const generateFakeUsers = (count: number): FakeUser[] => {
     workSettingId: null,
   }));
 };
-
 
 const users = [
   ...generateFakeUsers(90),
@@ -131,7 +128,7 @@ export const seedUsers = async () => {
           data: {
             firstName: user.firstName,
             lastName: user.lastName,
-            password : user.password,
+            password: user.password,
             email: user.email,
             locationId: user.locationId,
             role: user.role as UserRole,

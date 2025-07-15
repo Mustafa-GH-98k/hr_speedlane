@@ -18,7 +18,7 @@ import bcrypt from 'bcrypt';
 
 interface LoginWithEmailParams {
   email: string;
-  password : string;
+  password: string;
 }
 
 interface ValidateLoginTokenParams {
@@ -59,7 +59,10 @@ export const generateLoginToken = async (userId: number) => {
   return loginToken;
 };
 
-export const loginWithEmail = async ({ email , password}: LoginWithEmailParams) => {
+export const loginWithEmail = async ({
+  email,
+  password,
+}: LoginWithEmailParams) => {
   /* 
     Generates a login token lasting 5 minutes
     Dispatches a job to send a magic link to the user
@@ -255,7 +258,7 @@ export const refreshAccessToken = async ({
 };
 
 export const logout = async ({ id }: LogoutParams) => {
-  // TODO check if user exists 
+  // TODO check if user exists
   await writePrisma.userAuth.update({
     where: { userId: id },
     data: {

@@ -7,13 +7,13 @@ import {
 } from '@/constants';
 
 export const loginWithEmail = async (req: Request, res: Response) => {
-  const { email , password} = req.body;
+  const { email, password } = req.body;
   console.log(`Login attempt with email: ${email}`);
 
   try {
     const response = await userAuthService.loginWithEmail({
       email,
-      password
+      password,
     });
     return handleSuccessResponse(res, response);
   } catch (error) {

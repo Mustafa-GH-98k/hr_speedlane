@@ -22,9 +22,9 @@ interface GetUserByIdParams {
 }
 
 interface CreateUserParams {
-  firstName : string , 
-  lastName : string
-  password : string,
+  firstName: string;
+  lastName: string;
+  password: string;
   email: string;
   role: UserRole;
   locationId: number;
@@ -50,8 +50,8 @@ interface UnassignManagerParams {
 
 const minimalSelect = {
   id: true,
-  firstName : true , 
-  lastName : true,
+  firstName: true,
+  lastName: true,
   email: true,
   role: true,
   reportsToId: true,
