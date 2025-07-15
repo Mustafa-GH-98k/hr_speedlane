@@ -9,12 +9,12 @@ import {
   UnauthorizedError,
 } from '@/errorHandlers/apiErrors';
 import redis, { generateCacheKey, RedisResource } from '@/redis';
-import {
-  ACCESS_TOKEN_EXPIRATION,
-  LOGIN_TOKEN_EXPIRATION,
-  REFRESH_TOKEN_EXPIRATION,
-} from '@/constants';
+import { ACCESS_TOKEN_EXPIRATION } from '@/constants';
 import bcrypt from 'bcrypt';
+import {
+  getLoginTokenExpiration,
+  getRefreshTokenExpiration,
+} from '@/utils/tokenExpiry';
 
 interface LoginWithEmailParams {
   email: string;
@@ -40,7 +40,7 @@ export const generateLoginToken = async (userId: number) => {
   }
 
   // Set expiration date to 5 minutes
-  const loginTokenExpiresAt = LOGIN_TOKEN_EXPIRATION;
+  const loginTokenExpiresAt = getLoginTokenExpiration();
 
   // Store the token in the UserAuth table
   await writePrisma.userAuth.upsert({
@@ -162,7 +162,7 @@ export const validateLoginToken = async ({
 
   const sessionId = uuidv4();
   const refreshToken = uuidv4();
-  const refreshTokenExpiresAt = REFRESH_TOKEN_EXPIRATION;
+  const refreshTokenExpiresAt = getRefreshTokenExpiration();
   const userId = userAuth.userId;
   const userRole = await readPrisma.user.findUnique({
     where: { id: userId },
