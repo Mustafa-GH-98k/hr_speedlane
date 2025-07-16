@@ -24,6 +24,7 @@ const Login = () => {
   const [error, setError] = useState<string | null>(null);
 
   const [isEmailValid, setIsEmailValid] = useState(true);
+  const [isPasswordValid, setIsPasswordValid] = useState(true);
 
   useEffect(() => {
     if (isValidEmail(email)) {
@@ -32,6 +33,14 @@ const Login = () => {
       setIsEmailValid(true);
     }
   }, [email]);
+
+    useEffect(() => {
+    if (password.length >0) {
+      setIsPasswordValid(false);
+    } else {
+      setIsPasswordValid(true);
+    }
+  }, [password]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,7 +127,7 @@ const Login = () => {
                 type='submit'
                 variant='secondary'
                 size='lg'
-                disabled={isEmailValid}
+                disabled={isEmailValid || isPasswordValid}
               >
                 Login
               </Button>
