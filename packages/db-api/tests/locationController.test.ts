@@ -14,7 +14,7 @@ describe('Location Controller', () => {
     const res = await request(app)
       .get('/api/v1/locations')
       .set('Cookie', request_cookies.adminCookie.session);
-      logResponse(res);
+    logResponse(res);
     expect(res.statusCode).toEqual(200);
   });
 

@@ -53,9 +53,11 @@ routers.forEach((router) => {
   app.use('/api/v1', router);
 });
 
-startServer().catch((error) => {
-  console.error(`Error starting server: ${error}`);
-});
+if (require.main === module) {
+  startServer().catch((error) => {
+    console.error(`Error starting server: ${error}`);
+  });
+}
 
 export const resourceManager = {
   writePrisma,

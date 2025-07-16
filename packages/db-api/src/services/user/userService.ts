@@ -24,6 +24,7 @@ interface GetUserByIdParams {
 interface CreateUserParams {
   firstName: string;
   lastName: string;
+  password: string;
   email: string;
   role: UserRole;
   locationId: number;
@@ -183,6 +184,7 @@ export const createUser = async ({
   email,
   firstName,
   lastName,
+  password,
   locationId,
   reportsToId,
   role,
@@ -214,6 +216,7 @@ export const createUser = async ({
       data: {
         firstName,
         lastName,
+        password,
         email,
         role,
         locationId,

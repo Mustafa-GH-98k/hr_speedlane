@@ -35,7 +35,7 @@ paths:
       tags:
         - Authentication
       requestBody:
-        description: The email address of the user requesting a login token
+        description: The email address and password of the user requesting a login token
         required: true
         content:
           application/json:
@@ -45,7 +45,11 @@ paths:
                 email:
                   type: string
                   format: email
-                  example: 'user@example.com'
+                  example: 'admin@test.com'
+                password:
+                  type: string
+                  format: password
+                  example: 'password123'
       security: []
       responses:
         200:

@@ -7,12 +7,13 @@ import {
 } from '@/constants';
 
 export const loginWithEmail = async (req: Request, res: Response) => {
-  const { email } = req.body;
+  const { email, password } = req.body;
   console.log(`Login attempt with email: ${email}`);
 
   try {
     const response = await userAuthService.loginWithEmail({
       email,
+      password,
     });
     return handleSuccessResponse(res, response);
   } catch (error) {
@@ -103,6 +104,13 @@ export const logout = async (req: Request, res: Response) => {
     });
 
     res.cookie('session', '', {
+      httpOnly: true, // cookie inaccessible to JavaScript
+      secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
+      sameSite: 'strict', // Strict CSRF prevention
+      maxAge: 0, // Expire the cookie
+    });
+
+    res.cookie('refreshToken', '', {
       httpOnly: true, // cookie inaccessible to JavaScript
       secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
       sameSite: 'strict', // Strict CSRF prevention

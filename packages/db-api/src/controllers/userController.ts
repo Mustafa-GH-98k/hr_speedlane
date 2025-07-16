@@ -63,6 +63,7 @@ export const createUser = async (req: Request, res: Response) => {
   const {
     firstName,
     lastName,
+    password,
     email,
     role,
     locationId,
@@ -74,6 +75,7 @@ export const createUser = async (req: Request, res: Response) => {
     const response = await userService.createUser({
       firstName,
       lastName,
+      password,
       email,
       role,
       locationId,
