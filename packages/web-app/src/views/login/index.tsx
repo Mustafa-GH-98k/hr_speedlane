@@ -34,8 +34,8 @@ const Login = () => {
     }
   }, [email]);
 
-    useEffect(() => {
-    if (password.length >0) {
+  useEffect(() => {
+    if (password.length > 0) {
       setIsPasswordValid(false);
     } else {
       setIsPasswordValid(true);
@@ -46,7 +46,10 @@ const Login = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.post(`${API_URL}/login`, { email , password});
+      const response = await axios.post(`${API_URL}/login`, {
+        email,
+        password,
+      });
 
       if (isResponseSuccessful(response)) {
         setMessage(response.data.message);
