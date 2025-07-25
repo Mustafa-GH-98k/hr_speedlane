@@ -156,6 +156,7 @@ const Login = () => {
           </p>
         </div>
       </div>
+      <a href="http://localhost:5000/api/v1/auth/google/">login with google</a>
     </div>
   );
 };

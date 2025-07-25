@@ -1,4 +1,4 @@
-import { Prisma, UserRole } from '@prisma/client';
+import { AuthProvider, Prisma, UserRole } from '@prisma/client';
 import { writePrisma } from '../prisma';
 import { faker } from '@faker-js/faker';
 import bcrypt from 'bcrypt';
@@ -125,6 +125,14 @@ const usersUserPasswords = users.map((user, index) => ({
   password: user.password, 
 }));
 
+// const usersUserAuthMethods = [
+//   {
+//     userId : 91 , 
+//     provider : AuthProvider.GOOGLE,
+//     providerUserId : '116871443484007920662'
+//   }
+// ]
+
 export const seedUsers = async () => {
   await writePrisma.$transaction(async (prisma: Prisma.TransactionClient) => {
     await Promise.all(
@@ -148,6 +156,14 @@ export const seedUsers = async () => {
 };
 
 const seedUserRelations = async () => {
+  // usersUserAuthMethods.forEach(async (userUserAuthMethod) => {
+  //   await writePrisma.userAuthMethod.create({
+  //     data: {
+  //       ...userUserAuthMethod,
+  //     },
+  //   })  
+  // })
+
   usersUserPasswords.forEach(async (userUserPassword) => {
     await writePrisma.userPassword.create({
       data: {

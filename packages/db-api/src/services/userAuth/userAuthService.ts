@@ -102,11 +102,11 @@ export const loginWithEmail = async ({
 
   const cacheKey = generateCacheKey(RedisResource.LoginAttempt, { email });
   const cachedData = await redis.get(cacheKey);
-  if (cachedData) {
-    throw new TooManyRequestsError(
-      'Too many login attempts. Please try again in 2 minutes',
-    );
-  }
+  // if (cachedData) {
+  //   throw new TooManyRequestsError(
+  //     'Too many login attempts. Please try again in 2 minutes',
+  //   );
+  // }
 
   await redis.set(cacheKey, 1, 'EX', 120);
 

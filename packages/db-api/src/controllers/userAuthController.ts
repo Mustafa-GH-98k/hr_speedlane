@@ -1,10 +1,11 @@
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import { handleErrorResponse, handleSuccessResponse } from '@/helpers';
 import * as userAuthService from '@/services/userAuth/userAuthService';
 import {
   COOKIE_ACCESS_TOKEN_EXPIRATION,
   COOKIE_REFRESH_TOKEN_EXPIRATION,
 } from '@/constants';
+import { handleGoogleLoginCallback } from '@/services/userAuth/providers/googleProvider';
 
 export const loginWithEmail = async (req: Request, res: Response) => {
   const { email, password } = req.body;
@@ -124,6 +125,60 @@ export const logout = async (req: Request, res: Response) => {
       error: err,
       message: `Internal Server Error`,
       source: 'userAuthController.logout',
+    });
+  }
+};
+
+export const googleAuthCallback = async (req : Request, res: Response) => {
+
+  const { providerUserId, firstName, lastName, email, photo } = req.user  as {
+    providerUserId: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    photo?: string;
+  };  
+
+  try {
+
+    const { accessToken, refreshToken } = await handleGoogleLoginCallback({
+      providerUserId,
+      firstName,
+      lastName,
+      email,
+      photo,
+    });
+    
+    res.cookie('session', accessToken, {
+      httpOnly: true, // cookie inaccessible to JavaScript
+      secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
+      sameSite: 'strict', // Strict CSRF prevention
+      maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION,
+    });
+
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== 'development',
+      sameSite: 'strict',
+      maxAge: COOKIE_REFRESH_TOKEN_EXPIRATION,
+      // path: '/refresh', //only send on refresh route
+    });
+
+    res.cookie('loggedIn', '1', {
+      secure: process.env.NODE_ENV !== 'development',               
+      sameSite: process.env.NODE_ENV === 'development' ? 'lax' : 'strict', //TODO recheck if this is a good practice          
+      httpOnly: false,              
+    });
+    res.redirect("http://localhost:3000/"); // redirect to front 
+
+  } catch (err) {
+    // res.redirect("/")  // redirect to failed auth page
+
+    return handleErrorResponse({
+      res,
+      error: err,
+      message: `Internal Server Error`,
+      source: 'userAuthController.handleGoogleLogin',
     });
   }
 };
