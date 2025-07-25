@@ -5,7 +5,8 @@ import {
   COOKIE_ACCESS_TOKEN_EXPIRATION,
   COOKIE_REFRESH_TOKEN_EXPIRATION,
 } from '@/constants';
-import { handleGoogleLoginCallback } from '@/services/userAuth/providers/googleProvider';
+import { AuthProvider } from '@prisma/client';
+import * as passportAuthProvider from '@/services/userAuth/providers/passportAuthProvider';
 
 export const loginWithEmail = async (req: Request, res: Response) => {
   const { email, password } = req.body;
@@ -129,24 +130,26 @@ export const logout = async (req: Request, res: Response) => {
   }
 };
 
-export const googleAuthCallback = async (req : Request, res: Response) => {
+export const passportAuthCallback = async (req : Request, res: Response) => {
 
-  const { providerUserId, firstName, lastName, email, photo } = req.user  as {
+  const { providerUserId, firstName, lastName, email, photo , provider} = req.user  as {
     providerUserId: string;
     firstName: string;
     lastName: string;
     email: string;
     photo?: string;
+    provider : AuthProvider
   };  
 
   try {
 
-    const { accessToken, refreshToken } = await handleGoogleLoginCallback({
+    const { accessToken, refreshToken } = await passportAuthProvider.passportAuthCallback({
       providerUserId,
       firstName,
       lastName,
       email,
       photo,
+      provider
     });
     
     res.cookie('session', accessToken, {
@@ -169,7 +172,7 @@ export const googleAuthCallback = async (req : Request, res: Response) => {
       sameSite: process.env.NODE_ENV === 'development' ? 'lax' : 'strict', //TODO recheck if this is a good practice          
       httpOnly: false,              
     });
-    res.redirect("http://localhost:3000/"); // redirect to front 
+    res.redirect(process.env.FRONTEND_ORIGIN!); // redirect to front 
 
   } catch (err) {
     // res.redirect("/")  // redirect to failed auth page

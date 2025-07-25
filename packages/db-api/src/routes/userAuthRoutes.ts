@@ -4,14 +4,14 @@ import {
   validateLoginToken,
   logout,
   refreshAccessToken,
-  googleAuthCallback,
+ passportAuthCallback,
 } from '@/controllers/userAuthController';
 import { UserRole } from '@prisma/client';
 import {
   authMiddleware,
   authRolesMiddleware,
 } from '@/middlewares/authMiddleware';
-import { googleAuthMiddleware, googleAuthCallbackMiddleware, validateGoogleUserMiddleware } from '@/middlewares/passportMiddleware';
+import { passportAuthMiddleware, passportAuthCallbackMiddleware, validatePassportUserMiddleware as validatePassportUserMiddleware } from '@/middlewares/passportMiddleware';
 import { validateData } from '@/middlewares/validateDataMiddleware';
 
 const router = express.Router();
@@ -27,7 +27,7 @@ router.post('/login', loginWithEmail);
 router.post('/validate-token', validateLoginToken);
 router.get('/refresh-token', refreshAccessToken);
 
-router.get('/auth/google', googleAuthMiddleware);
-router.get('/auth/google/callback', googleAuthCallbackMiddleware , validateGoogleUserMiddleware,  googleAuthCallback);
+router.get('/auth/google', passportAuthMiddleware('google'));
+router.get('/auth/google/callback', passportAuthCallbackMiddleware("google") , validatePassportUserMiddleware("google"),  passportAuthCallback);
 
 export default router;

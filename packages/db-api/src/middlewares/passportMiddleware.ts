@@ -2,31 +2,37 @@ import { Strategy as GoogleStrategy, Profile, VerifyCallback } from 'passport-go
 import passport from 'passport';
 import express, { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { googleUserSchema } from '@/schemas/authSchema';
+import { passportUserSchema } from '@/schemas/authSchema';
 
-export const googleAuthMiddleware = passport.authenticate('google', {
-    scope: ['profile', 'email'],
-  });
 
-  export const googleAuthCallbackMiddleware = passport.authenticate('google', {
-    session: false,
-  });
-
-  export const validateGoogleUserMiddleware = (
-    req: Request,
-    res: Response,
-    next: NextFunction
+  export const passportAuthMiddleware = (
+    providerName: string,
+    scope: string[] = ['profile', 'email']
   ) => {
-    const result = googleUserSchema.safeParse(req.user);
-  
+    return passport.authenticate(providerName, { scope });
+  };
+
+
+  export const passportAuthCallbackMiddleware = (
+    providerName: string,
+    options: { session?: boolean } = { session: false }
+  ) => {
+    return passport.authenticate(providerName, options);
+  };
+
+  export const validatePassportUserMiddleware = (providerName: string) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const result = passportUserSchema.safeParse(req.user);
+
     if (!result.success) {
       return res.status(400).json({
-        error: 'Invalid user payload from Google',
+        error: `Invalid user payload from ${providerName}`,
         details: result.error.flatten(),
       });
     }
-  
-    req.user = result.data; 
+
+    req.user = result.data;
     next();
   };
+};
   

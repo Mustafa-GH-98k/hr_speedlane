@@ -1,6 +1,7 @@
 import { Strategy as GoogleStrategy, Profile, VerifyCallback } from 'passport-google-oauth20';
 import { Strategy as GitHubStrategy } from 'passport-github2';
 import passport from 'passport';
+import { AuthProvider } from '@prisma/client';
 
 passport.use(new GoogleStrategy(
   {
@@ -17,6 +18,7 @@ passport.use(new GoogleStrategy(
       lastName : profile.name?.familyName,
       email: profile.emails?.[0].value,
       photo: profile.photos?.[0].value,
+      provider : AuthProvider.GOOGLE
       
     };
     return done(null, userPayload);
