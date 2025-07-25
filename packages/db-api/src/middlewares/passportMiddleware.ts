@@ -12,6 +12,14 @@ export const googleAuthMiddleware = passport.authenticate('google', {
     session: false,
   });
 
+  export const githubAuthMiddleware = passport.authenticate('github', {
+    scope: ['profile', 'email'],
+  });
+
+  export const githubAuthCallbackMiddleware = passport.authenticate('github', {
+    session: false,
+  });
+
   export const validateGoogleUserMiddleware = (
     req: Request,
     res: Response,
