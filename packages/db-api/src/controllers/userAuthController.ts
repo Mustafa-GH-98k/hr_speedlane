@@ -169,10 +169,10 @@ export const passportAuthCallback = async (req : Request, res: Response) => {
 
     res.cookie('loggedIn', '1', {
       secure: process.env.NODE_ENV !== 'development',               
-      sameSite: process.env.NODE_ENV === 'development' ? 'lax' : 'strict', //TODO recheck if this is a good practice          
+      sameSite: 'strict',          
       httpOnly: false,              
     });
-    res.redirect(process.env.FRONTEND_ORIGIN!); // redirect to front 
+    res.redirect(`${process.env.FRONTEND_ORIGIN!}/auth/success`); // redirect to front 
 
   } catch (err) {
     res.set('Location', `${process.env.FRONTEND_ORIGIN}/login/error`)  // redirect to failed auth page
