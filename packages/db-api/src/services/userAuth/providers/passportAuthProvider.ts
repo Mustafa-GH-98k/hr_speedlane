@@ -1,13 +1,9 @@
-import { Strategy as GoogleStrategy, Profile, VerifyCallback } from 'passport-google-oauth20';
-import passport from 'passport';
-import express, { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
 import { readPrisma, writePrisma } from '@/prisma';
 import { AuthProvider, UserRole } from '@prisma/client';
 import { getRefreshTokenExpiration } from '@/utils/tokenExpiry';
 import { v4 as uuidv4 } from 'uuid';
-import { ACCESS_TOKEN_EXPIRATION } from '@/constants';
-import { NotFoundError } from '@/errorHandlers/apiErrors';
+import { createSessionAndTokens, linkProvider, UserWithRole } from './helpers';
+
 interface HandlePassportAuthCallbackParams {
   providerUserId: string;
   firstName: string;
@@ -17,18 +13,6 @@ interface HandlePassportAuthCallbackParams {
   provider: AuthProvider;
 }
 
-interface SessionParams {
-  userId: number;
-  userRole: UserRole;
-  sessionId: string;
-  refreshToken: string;
-  refreshTokenExpiresAt: Date;
-}
-
-interface UserWithRole {
-  id: number;
-  role: UserRole;
-}
 
 export const passportAuthCallback = async ({
   providerUserId,
@@ -107,53 +91,6 @@ export const passportAuthCallback = async ({
   });
 };
 
-
-//TODO check if need to make a helper file or if it's fine keeping them in the services
-// === Session & Token Helpers ===
-
-const createSessionAndTokens = async ({
-  userId,
-  userRole,
-  sessionId,
-  refreshToken,
-  refreshTokenExpiresAt
-}: SessionParams): Promise<{ accessToken: string; refreshToken: string }> => {
-  const sessionPayload = {
-    sessionId,
-    userId,
-    userRole
-  };
-
-  await writePrisma.userSession.upsert({
-    where: { userId },
-    update: { refreshToken, refreshTokenExpiresAt, sessionId },
-    create: { userId, refreshToken, refreshTokenExpiresAt, sessionId }
-  });
-
-  const accessToken = jwt.sign(sessionPayload, process.env.JWT_SECRET!, {
-    expiresIn: ACCESS_TOKEN_EXPIRATION
-  });
-
-  return { accessToken, refreshToken };
-};
-
-// === Provider Link Helper ===
-
-const linkProvider = async (
-  userId: number,
-  provider: AuthProvider,
-  providerUserId: string
-) => {
-  await writePrisma.userAuthMethod.create({
-    data: {
-      provider,
-      providerUserId,
-      user: {
-        connect: { id: userId }
-      }
-    }
-  });
-};
 
 // === Auth Strategies ===
 
