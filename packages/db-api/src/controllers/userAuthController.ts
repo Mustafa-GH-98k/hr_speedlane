@@ -175,13 +175,14 @@ export const passportAuthCallback = async (req : Request, res: Response) => {
     res.redirect(process.env.FRONTEND_ORIGIN!); // redirect to front 
 
   } catch (err) {
-    // res.redirect("/")  // redirect to failed auth page
+    res.set('Location', `${process.env.FRONTEND_ORIGIN}/login/error`)  // redirect to failed auth page
 
     return handleErrorResponse({
       res,
       error: err,
       message: `Internal Server Error`,
       source: 'userAuthController.googleAuthCallback',
+      status: 302
     });
   }
 };
