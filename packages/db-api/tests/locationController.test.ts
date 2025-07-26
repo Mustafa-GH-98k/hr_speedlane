@@ -2,10 +2,16 @@ import request from 'supertest';
 import { app } from '@/index';
 import { RoleToCookies } from './constants';
 import { getCookies, logResponse } from './helper';
+import redis from '@/redis';
 
 let request_cookies: RoleToCookies;
 
 describe('Location Controller', () => {
+  afterAll(async () => {
+    //! temporary fix
+    await redis.quit();
+  });
+
   beforeAll(() => {
     request_cookies = getCookies();
   });
