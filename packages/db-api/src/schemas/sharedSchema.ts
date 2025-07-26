@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { EnumLike, z } from 'zod';
 
 export const IdSchemaAsStringValidator = (fieldName: string) =>
   z
@@ -36,6 +36,14 @@ export const optionalStringFieldValidator = (fieldName: string) =>
     .min(1, { message: `${fieldName} is required` })
     .optional();
 
+export const optionalStringFieldValidatorWithDefault = (fieldName: string, defaultValue: string) =>
+  z
+    .string({ required_error: `${fieldName} is required` })
+    .trim()
+    .optional()
+    .transform((val) => (val === '' || val ===undefined ? defaultValue : val));
+    // comparision with '' for json requests , undefined for TS objects for passport 
+        
 export const paginationSchema = z.object({
   page: z
     .string()
@@ -54,3 +62,23 @@ export const idParamSchema = z.object({
     id: IdSchemaAsStringValidator('id'),
   }),
 });
+
+export const emailFieldValidator = (fieldName: string) =>
+  stringFieldValidator(fieldName)
+  .email({ message: 'Invalid email address' })
+    
+
+  export const optionalUrlFieldValidator = (fieldName: string) =>
+   z
+  .string()
+  .trim()
+  .min(1, { message: `${fieldName} is required` })
+  .url({ message: `Invalid URL` })
+  .optional()
+
+  export const enumFieldValidator = (fieldName: string , enumType:EnumLike) =>
+    z.nativeEnum(enumType, {
+      required_error: `${fieldName} is required`,
+      invalid_type_error: "Invalid auth provider",
+    });
+      

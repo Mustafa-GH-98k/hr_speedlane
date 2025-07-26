@@ -1,11 +1,12 @@
 import { AuthProvider } from '@prisma/client';
 import { z } from 'zod';
+import { emailFieldValidator, enumFieldValidator, optionalUrlFieldValidator, stringFieldValidator, optionalStringFieldValidatorWithDefault } from './sharedSchema';
 
 export const passportUserSchema = z.object({
-    providerUserId: z.string(),
-    firstName: z.string().min(1),
-    lastName: z.string().min(1),
-    email: z.string().email(),
-    photo: z.string().url().optional(),  
-    provider : z.nativeEnum(AuthProvider)
+    providerUserId:stringFieldValidator('providerUserId'),
+    firstName: optionalStringFieldValidatorWithDefault('firstName', 'YourFirstName'),
+    lastName: optionalStringFieldValidatorWithDefault('lastName', 'YourLastName'),
+    email: emailFieldValidator('email'),
+    photo: optionalUrlFieldValidator('photo'),  
+    provider : enumFieldValidator('provider', AuthProvider)
   });
