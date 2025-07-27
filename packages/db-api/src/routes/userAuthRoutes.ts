@@ -30,4 +30,7 @@ router.get('/refresh-token', refreshAccessToken);
 router.get('/auth/google', passportAuthMiddleware('google'));
 router.get('/auth/google/callback', passportAuthCallbackMiddleware("google") , validatePassportUserMiddleware("google"),  passportAuthCallback);
 
+router.get('/auth/auth0', passportAuthMiddleware('auth0' , {scope : ['profile', 'email','openid'] ,  prompt: 'login' }));
+router.get('/auth/auth0/callback', passportAuthCallbackMiddleware("auth0" , { session: false }) , validatePassportUserMiddleware("auth0"),  passportAuthCallback);
+
 export default router;

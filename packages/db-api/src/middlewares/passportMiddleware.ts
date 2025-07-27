@@ -1,5 +1,4 @@
-import { Strategy as GoogleStrategy, Profile, VerifyCallback } from 'passport-google-oauth20';
-import passport from 'passport';
+import passport, { AuthenticateOptions } from 'passport';
 import express, { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { passportUserSchema } from '@/schemas/authSchema';
@@ -7,15 +6,15 @@ import { passportUserSchema } from '@/schemas/authSchema';
 
   export const passportAuthMiddleware = (
     providerName: string,
-    scope: string[] = ['profile', 'email']
+    options: AuthenticateOptions = { scope : ['profile', 'email'] ,  prompt: 'login' }
   ) => {
-    return passport.authenticate(providerName, { scope });
+    return passport.authenticate(providerName, options );
   };
 
 
   export const passportAuthCallbackMiddleware = (
     providerName: string,
-    options: { session?: boolean } = { session: false }
+    options: AuthenticateOptions = { session: false }
   ) => {
     return passport.authenticate(providerName, options);
   };

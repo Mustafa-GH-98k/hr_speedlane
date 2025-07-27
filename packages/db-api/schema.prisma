@@ -30,7 +30,7 @@ enum JobType {
 
 enum AuthProvider {
   GOOGLE
-
+  AUTH0
   @@schema("public")
 }
 
