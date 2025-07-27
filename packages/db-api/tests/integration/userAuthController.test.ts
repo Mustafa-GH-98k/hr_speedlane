@@ -2,14 +2,14 @@ import request from 'supertest';
 import { app } from '@/index';
 import { writePrisma, readPrisma, jobsPrisma } from '@/prisma'; // adjust if needed
 import jwt from 'jsonwebtoken';
-import { RoleToCookies, Cookies } from './constants';
+import { RoleToCookies, Cookies } from '../constants';
 import {
   getCookies,
   getCookieValue,
   parseCookies,
   normalizeSetCookieHeader,
-} from './helper';
-import { RoleToUserId } from './constants';
+} from '../helper';
+import { RoleToUserId } from '../constants';
 import redis from '@/redis';
 
 if (!process.env.JWT_SECRET) {

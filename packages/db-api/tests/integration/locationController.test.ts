@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { app } from '@/index';
-import { RoleToCookies } from './constants';
-import { getCookies, logResponse } from './helper';
+import { RoleToCookies } from '../constants';
+import { getCookies } from '../helper';
 import redis from '@/redis';
 
 let request_cookies: RoleToCookies;
@@ -20,7 +20,6 @@ describe('Location Controller', () => {
     const res = await request(app)
       .get('/api/v1/locations')
       .set('Cookie', request_cookies.adminCookie.session);
-    logResponse(res);
     expect(res.statusCode).toEqual(200);
   });
 

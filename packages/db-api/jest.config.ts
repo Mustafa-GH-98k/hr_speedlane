@@ -16,5 +16,5 @@ export default {
   moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, {
     prefix: '<rootDir>/',
   }),
-  collectCoverage: true,
+  // collectCoverage: true,
 } as JestConfigWithTsJest;
