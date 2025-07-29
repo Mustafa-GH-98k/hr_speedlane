@@ -80,8 +80,8 @@ export const loginWithEmail = async ({
   const user = await readPrisma.user.findUnique({
     where: { email, deletedAt: null },
     include: {
-      userPassword : true
-    }
+      userPassword: true,
+    },
   });
 
   if (!user) {
@@ -90,14 +90,14 @@ export const loginWithEmail = async ({
 
   const userPassword = user.userPassword;
 
-  if(!userPassword) {
+  if (!userPassword) {
     throw new NotFoundError('Invalid credentials');
   }
 
   const isPasswordValid = await bcrypt.compare(password, userPassword.password);
 
   if (!isPasswordValid) {
-    throw new UnauthorizedError('Invalid credentials'); // TODO change the unauthorized error to notfound 
+    throw new UnauthorizedError('Invalid credentials'); // TODO change the unauthorized error to notfound
   }
 
   const cacheKey = generateCacheKey(RedisResource.LoginAttempt, { email });

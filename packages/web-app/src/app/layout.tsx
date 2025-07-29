@@ -26,6 +26,7 @@ const RootLayout = ({ children }: Readonly<RootLayoutPropTypes>) => {
           'min-h-screen bg-background antialiased',
           manrope.className,
         )}
+        data-theme='dark'
       >
         <AuthProvider>
           <ThemeProvider>

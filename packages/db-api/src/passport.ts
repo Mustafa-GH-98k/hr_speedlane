@@ -1,30 +1,44 @@
-import { Strategy as GoogleStrategy, Profile as GoogleProfile, VerifyCallback as VerifyGoogleCallback} from 'passport-google-oauth20';
-import { Strategy as Auth0Strategy, Profile as Auth0Profile  , VerifyFunction as VerifyAuth0Callback} from 'passport-auth0';
+import {
+  Strategy as GoogleStrategy,
+  Profile as GoogleProfile,
+  VerifyCallback as VerifyGoogleCallback,
+} from 'passport-google-oauth20';
+import {
+  Strategy as Auth0Strategy,
+  Profile as Auth0Profile,
+  VerifyFunction as VerifyAuth0Callback,
+} from 'passport-auth0';
 
 import passport from 'passport';
 import { AuthProvider } from '@prisma/client';
 
-passport.use(new GoogleStrategy(
-  {
-    clientID: process.env.GOOGLE_CLIENT_ID!,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    callbackURL: process.env.GOOGLE_CALLBACK_URL,
-  },
-  (accessToken: string, refreshToken: string, profile: GoogleProfile, done: VerifyGoogleCallback) => {
-    // pass the google verified payload onto the next middleware / route
+passport.use(
+  new GoogleStrategy(
+    {
+      clientID: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      callbackURL: process.env.GOOGLE_CALLBACK_URL,
+    },
+    (
+      accessToken: string,
+      refreshToken: string,
+      profile: GoogleProfile,
+      done: VerifyGoogleCallback,
+    ) => {
+      // pass the google verified payload onto the next middleware / route
 
-    const userPayload = {
-      providerUserId: profile.id,
-      firstName : profile.name?.givenName,
-      lastName : profile.name?.familyName,
-      email: profile.emails?.[0].value,
-      photo: profile.photos?.[0].value,
-      provider : AuthProvider.GOOGLE
-      
-    };
-    return done(null, userPayload);
-  }
-));
+      const userPayload = {
+        providerUserId: profile.id,
+        firstName: profile.name?.givenName,
+        lastName: profile.name?.familyName,
+        email: profile.emails?.[0].value,
+        photo: profile.photos?.[0].value,
+        provider: AuthProvider.GOOGLE,
+      };
+      return done(null, userPayload);
+    },
+  ),
+);
 
 passport.use(
   new Auth0Strategy(
@@ -35,20 +49,23 @@ passport.use(
       callbackURL: process.env.AUTH0_CALLBACK_URL!,
       state: true,
     },
-    (accessToken: string, refreshToken: string, extraParams: any, profile: Auth0Profile, done: any) : VerifyAuth0Callback => {
-      
+    (
+      accessToken: string,
+      refreshToken: string,
+      extraParams: any,
+      profile: Auth0Profile,
+      done: any,
+    ): VerifyAuth0Callback => {
       const userPayload = {
-      providerUserId: profile.id,
-      firstName : profile.name?.givenName, //TODO check if adding username instead if first name not provided
-      lastName : profile.name?.familyName,
-      email: profile.emails?.[0].value, //TODO decide if fail if email not verified
-      photo: profile.photos?.[0].value || profile._json.picture,
-      provider : AuthProvider.AUTH0 ,
-      
+        providerUserId: profile.id,
+        firstName: profile.name?.givenName, //TODO check if adding username instead if first name not provided
+        lastName: profile.name?.familyName,
+        email: profile.emails?.[0].value, //TODO decide if fail if email not verified
+        photo: profile.photos?.[0].value || profile._json.picture,
+        provider: AuthProvider.AUTH0,
       };
-      
-      return done(null, userPayload);
 
-    }
-  )
+      return done(null, userPayload);
+    },
+  ),
 );

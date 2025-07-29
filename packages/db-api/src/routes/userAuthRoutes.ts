@@ -4,15 +4,18 @@ import {
   validateLoginToken,
   logout,
   refreshAccessToken,
- passportAuthCallback,
+  passportAuthCallback,
 } from '@/controllers/userAuthController';
 import { UserRole } from '@prisma/client';
 import {
   authMiddleware,
   authRolesMiddleware,
 } from '@/middlewares/authMiddleware';
-import { passportAuthMiddleware, passportAuthCallbackMiddleware, validatePassportUserMiddleware as validatePassportUserMiddleware } from '@/middlewares/passportMiddleware';
-import { validateData } from '@/middlewares/validateDataMiddleware';
+import {
+  passportAuthMiddleware,
+  passportAuthCallbackMiddleware,
+  validatePassportUserMiddleware as validatePassportUserMiddleware,
+} from '@/middlewares/passportMiddleware';
 
 const router = express.Router();
 
@@ -28,9 +31,25 @@ router.post('/validate-token', validateLoginToken);
 router.get('/refresh-token', refreshAccessToken);
 
 router.get('/auth/google', passportAuthMiddleware('google'));
-router.get('/auth/google/callback', passportAuthCallbackMiddleware("google") , validatePassportUserMiddleware("google"),  passportAuthCallback);
+router.get(
+  '/auth/google/callback',
+  passportAuthCallbackMiddleware('google'),
+  validatePassportUserMiddleware('google'),
+  passportAuthCallback,
+);
 
-router.get('/auth/auth0', passportAuthMiddleware('auth0' , {scope : ['profile', 'email','openid'] ,  prompt: 'login' }));
-router.get('/auth/auth0/callback', passportAuthCallbackMiddleware("auth0" , { session: false }) , validatePassportUserMiddleware("auth0"),  passportAuthCallback);
+router.get(
+  '/auth/auth0',
+  passportAuthMiddleware('auth0', {
+    scope: ['profile', 'email', 'openid'],
+    prompt: 'login',
+  }),
+);
+router.get(
+  '/auth/auth0/callback',
+  passportAuthCallbackMiddleware('auth0', { session: false }),
+  validatePassportUserMiddleware('auth0'),
+  passportAuthCallback,
+);
 
 export default router;

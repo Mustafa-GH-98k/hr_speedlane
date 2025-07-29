@@ -1,7 +1,10 @@
 import { passportAuthCallback } from '@/controllers/userAuthController';
 import { passportAuthCallback as mockServiceCallback } from '@/services/userAuth/providers/passportAuthProvider';
 import { handleErrorResponse } from '@/helpers';
-import { COOKIE_ACCESS_TOKEN_EXPIRATION, COOKIE_REFRESH_TOKEN_EXPIRATION } from '@/constants';
+import {
+  COOKIE_ACCESS_TOKEN_EXPIRATION,
+  COOKIE_REFRESH_TOKEN_EXPIRATION,
+} from '@/constants';
 import redis from '@/redis';
 
 jest.mock('@/services/userAuth/providers/passportAuthProvider');
@@ -12,7 +15,7 @@ describe('passportAuthCallback controller', () => {
     //! temporary fix
     await redis.quit();
   });
-  
+
   const mockReq = {
     user: {
       providerUserId: 'abc123',
@@ -29,7 +32,6 @@ describe('passportAuthCallback controller', () => {
     set: jest.fn(),
   } as any;
 
-
   beforeEach(() => {
     jest.resetAllMocks();
   });
@@ -42,27 +44,41 @@ describe('passportAuthCallback controller', () => {
 
     await passportAuthCallback(mockReq, mockRes);
 
-    expect(mockRes.cookie).toHaveBeenCalledWith('session', 'access-token', expect.objectContaining({
-      httpOnly: true,
-      secure: expect.any(Boolean),
-      sameSite: 'strict',
-      maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION,
-    }));
+    expect(mockRes.cookie).toHaveBeenCalledWith(
+      'session',
+      'access-token',
+      expect.objectContaining({
+        httpOnly: true,
+        secure: expect.any(Boolean),
+        sameSite: 'strict',
+        maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION,
+      }),
+    );
 
-    expect(mockRes.cookie).toHaveBeenCalledWith('refreshToken', 'refresh-token', expect.objectContaining({
-      httpOnly: true,
-      secure: expect.any(Boolean),
-      sameSite: 'strict',
-      maxAge: COOKIE_REFRESH_TOKEN_EXPIRATION,
-    }));
+    expect(mockRes.cookie).toHaveBeenCalledWith(
+      'refreshToken',
+      'refresh-token',
+      expect.objectContaining({
+        httpOnly: true,
+        secure: expect.any(Boolean),
+        sameSite: 'strict',
+        maxAge: COOKIE_REFRESH_TOKEN_EXPIRATION,
+      }),
+    );
 
-    expect(mockRes.cookie).toHaveBeenCalledWith('loggedIn', '1', expect.objectContaining({
-      httpOnly: false,
-      secure: expect.any(Boolean),
-      sameSite: 'strict',
-    }));
+    expect(mockRes.cookie).toHaveBeenCalledWith(
+      'loggedIn',
+      '1',
+      expect.objectContaining({
+        httpOnly: false,
+        secure: expect.any(Boolean),
+        sameSite: 'strict',
+      }),
+    );
 
-    expect(mockRes.redirect).toHaveBeenCalledWith(`${process.env.FRONTEND_ORIGIN}/auth/success`);
+    expect(mockRes.redirect).toHaveBeenCalledWith(
+      `${process.env.FRONTEND_ORIGIN}/auth/success`,
+    );
   });
 
   it('should handle errors and redirect to login error page', async () => {
@@ -71,14 +87,19 @@ describe('passportAuthCallback controller', () => {
 
     await passportAuthCallback(mockReq, mockRes);
 
-    expect(mockRes.set).toHaveBeenCalledWith('Location', `${process.env.FRONTEND_ORIGIN}/login/error`);
-    
-    expect(handleErrorResponse).toHaveBeenCalledWith(expect.objectContaining({
-      res: mockRes,
-      error,
-      message: 'Internal Server Error',
-      source: 'userAuthController.googleAuthCallback',
-      status: 302,
-    }));
+    expect(mockRes.set).toHaveBeenCalledWith(
+      'Location',
+      `${process.env.FRONTEND_ORIGIN}/login/error`,
+    );
+
+    expect(handleErrorResponse).toHaveBeenCalledWith(
+      expect.objectContaining({
+        res: mockRes,
+        error,
+        message: 'Internal Server Error',
+        source: 'userAuthController.googleAuthCallback',
+        status: 302,
+      }),
+    );
   });
 });

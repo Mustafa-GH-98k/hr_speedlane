@@ -1,4 +1,4 @@
-import { NextFunction, Request, Response } from 'express';
+import { Request, Response } from 'express';
 import { handleErrorResponse, handleSuccessResponse } from '@/helpers';
 import * as userAuthService from '@/services/userAuth/userAuthService';
 import {
@@ -130,28 +130,28 @@ export const logout = async (req: Request, res: Response) => {
   }
 };
 
-export const passportAuthCallback = async (req : Request, res: Response) => {
-
-  const { providerUserId, firstName, lastName, email, photo , provider} = req.user  as {
-    providerUserId: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    photo?: string;
-    provider : AuthProvider
-  };  
+export const passportAuthCallback = async (req: Request, res: Response) => {
+  const { providerUserId, firstName, lastName, email, photo, provider } =
+    req.user as {
+      providerUserId: string;
+      firstName: string;
+      lastName: string;
+      email: string;
+      photo?: string;
+      provider: AuthProvider;
+    };
 
   try {
+    const { accessToken, refreshToken } =
+      await passportAuthProvider.passportAuthCallback({
+        providerUserId,
+        firstName,
+        lastName,
+        email,
+        photo,
+        provider,
+      });
 
-    const { accessToken, refreshToken } = await passportAuthProvider.passportAuthCallback({
-      providerUserId,
-      firstName,
-      lastName,
-      email,
-      photo,
-      provider
-    });
-    
     res.cookie('session', accessToken, {
       httpOnly: true, // cookie inaccessible to JavaScript
       secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
@@ -168,21 +168,20 @@ export const passportAuthCallback = async (req : Request, res: Response) => {
     });
 
     res.cookie('loggedIn', '1', {
-      secure: process.env.NODE_ENV !== 'development',               
-      sameSite: 'strict',          
-      httpOnly: false,              
+      secure: process.env.NODE_ENV !== 'development',
+      sameSite: 'strict',
+      httpOnly: false,
     });
-    res.redirect(`${process.env.FRONTEND_ORIGIN!}/auth/success`); // redirect to front 
-
+    res.redirect(`${process.env.FRONTEND_ORIGIN!}/auth/success`); // redirect to front
   } catch (err) {
-    res.set('Location', `${process.env.FRONTEND_ORIGIN}/login/error`)  // redirect to failed auth page
+    res.set('Location', `${process.env.FRONTEND_ORIGIN}/login/error`); // redirect to failed auth page
 
     return handleErrorResponse({
       res,
       error: err,
       message: `Internal Server Error`,
       source: 'userAuthController.googleAuthCallback',
-      status: 302
+      status: 302,
     });
   }
 };

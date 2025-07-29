@@ -54,11 +54,12 @@ app.use(
     secret: process.env.SESSION_SECRET!,
     resave: false,
     saveUninitialized: true,
-    cookie: { 
+    cookie: {
       sameSite: 'lax', //TODO recheck if best option for passport
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production' }
-  })
+      secure: process.env.NODE_ENV === 'production',
+    },
+  }),
 );
 
 app.use(passport.initialize());

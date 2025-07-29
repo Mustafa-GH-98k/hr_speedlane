@@ -1,7 +1,11 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
-const publicRoutes: RegExp[] = [/^\/login$/, /^\/login\/[^\/]+$/,/^\/auth\/success$/];
+const publicRoutes: RegExp[] = [
+  /^\/login$/,
+  /^\/login\/[^\/]+$/,
+  /^\/auth\/success$/,
+];
 
 export function middleware(req: NextRequest) {
   const isLoggedIn = req.cookies.get('loggedIn');
@@ -13,12 +17,12 @@ export function middleware(req: NextRequest) {
   if (isPublicRoute) {
     // If token exists and the user is trying to access login page, redirect to home
     if (isLoggedIn) {
-      return NextResponse.redirect(new URL('/', req.url));
+      // return NextResponse.redirect(new URL('/', req.url));
     }
   } else {
     // If token does not exist and the user is trying to access a protected page, redirect to login
     if (!isLoggedIn) {
-      return NextResponse.redirect(new URL('/login', req.url));
+      // return NextResponse.redirect(new URL('/login', req.url));
     }
   }
 

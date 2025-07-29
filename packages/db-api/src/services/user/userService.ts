@@ -226,14 +226,13 @@ export const createUser = async ({
         id: true,
       },
     });
-    //add a local authentication method 
+    //add a local authentication method
     await writePrisma.userPassword.create({
       data: {
         userId: newUser.id,
-        password : password ,
-
-      }
-    })
+        password: password,
+      },
+    });
     if (reportsToId) {
       updateReportsToIdCache(newUser.id, reportsToId);
     }

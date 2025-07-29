@@ -49,8 +49,8 @@ export const handleErrorResponse = ({
   } else if (error instanceof Error && error.message) {
     errorMessage = error.message;
   }
-  
-  if(!status){
+
+  if (!status) {
     if (error instanceof ZodError) {
       errorStatus = 400;
     } else if (error instanceof ApiError) {

@@ -13,13 +13,12 @@ interface HandlePassportAuthCallbackParams {
   provider: AuthProvider;
 }
 
-
 export const passportAuthCallback = async ({
   providerUserId,
   email,
   firstName,
   lastName,
-  provider
+  provider,
 }: HandlePassportAuthCallbackParams) => {
   if (!process.env.JWT_SECRET) {
     throw new Error('Internal Server Error - Missing JWT_SECRET');
@@ -34,14 +33,14 @@ export const passportAuthCallback = async ({
     where: {
       provider_providerUserId: {
         provider,
-        providerUserId
-      }
+        providerUserId,
+      },
     },
     include: {
       user: {
-        select: { id: true, role: true }
-      }
-    }
+        select: { id: true, role: true },
+      },
+    },
   });
 
   if (userProviderAuth) {
@@ -51,13 +50,13 @@ export const passportAuthCallback = async ({
       userRole: userProviderAuth.user.role,
       sessionId,
       refreshToken,
-      refreshTokenExpiresAt
+      refreshTokenExpiresAt,
     });
   }
 
   // 2. Check if user exists by email
   const user = await readPrisma.user.findUnique({
-    where: { email }
+    where: { email },
   });
 
   if (user) {
@@ -68,7 +67,7 @@ export const passportAuthCallback = async ({
       userRole: user.role,
       sessionId,
       refreshToken,
-      refreshTokenExpiresAt
+      refreshTokenExpiresAt,
     });
   }
 
@@ -79,7 +78,7 @@ export const passportAuthCallback = async ({
     firstName,
     lastName,
     providerUserId,
-    provider
+    provider,
   );
 
   return createSessionAndTokens({
@@ -87,17 +86,16 @@ export const passportAuthCallback = async ({
     userRole: newUser.role,
     sessionId,
     refreshToken,
-    refreshTokenExpiresAt
+    refreshTokenExpiresAt,
   });
 };
-
 
 // === Auth Strategies ===
 
 const linkProviderToExistingUser = async (
   user: UserWithRole,
   providerUserId: string,
-  provider: AuthProvider
+  provider: AuthProvider,
 ) => {
   await linkProvider(user.id, provider, providerUserId);
 };
@@ -107,7 +105,7 @@ const registerAndLinkNewUser = async (
   firstName: string,
   lastName: string,
   providerUserId: string,
-  provider: AuthProvider
+  provider: AuthProvider,
 ) => {
   const newUser = await writePrisma.user.create({
     data: {
@@ -115,8 +113,8 @@ const registerAndLinkNewUser = async (
       firstName,
       lastName,
       role: UserRole.EMPLOYEE, //! minimal permissions
-      locationId: 1 //! default location
-    }
+      locationId: 1, //! default location
+    },
   });
 
   await linkProvider(newUser.id, provider, providerUserId);

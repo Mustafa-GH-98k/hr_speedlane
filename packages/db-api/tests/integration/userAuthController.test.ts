@@ -20,10 +20,9 @@ const adminUserId = RoleToUserId.ADMIN;
 let request_cookies: RoleToCookies;
 
 describe('User Auth Controller', () => {
-
   beforeAll(async () => {
-    await redis.flushdb()
-  })
+    await redis.flushdb();
+  });
 
   afterAll(async () => {
     await redis.quit();
@@ -125,7 +124,8 @@ describe('User Auth Controller', () => {
       await writePrisma.userSession.update({
         where: { userId: adminUserId },
         data: {
-          refreshTokenExpiresAt: initialUserSessionRecord?.refreshTokenExpiresAt,
+          refreshTokenExpiresAt:
+            initialUserSessionRecord?.refreshTokenExpiresAt,
           refreshToken: initialUserSessionRecord?.refreshToken,
           sessionId: initialUserSessionRecord?.sessionId,
         },

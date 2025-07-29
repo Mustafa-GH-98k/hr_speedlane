@@ -1,4 +1,4 @@
-import LoginError from "@/views/login/error";
+import LoginError from '@/views/login/error';
 
 const Page = () => {
   return <LoginError />;

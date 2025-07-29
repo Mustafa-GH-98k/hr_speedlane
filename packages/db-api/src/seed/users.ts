@@ -121,8 +121,8 @@ const usersGroups = [
 ];
 
 const usersUserPasswords = users.map((user, index) => ({
-  userId: index + 1, 
-  password: user.password, 
+  userId: index + 1,
+  password: user.password,
 }));
 
 export const seedUsers = async () => {
@@ -154,7 +154,7 @@ const seedUserRelations = async () => {
         ...userUserPassword,
       },
     });
-  })
+  });
   usersDepartments.forEach(async (userDepartment) => {
     await writePrisma.userDepartment.create({
       data: {
