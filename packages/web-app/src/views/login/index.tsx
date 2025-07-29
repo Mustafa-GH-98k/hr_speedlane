@@ -136,6 +136,39 @@ const Login = () => {
               </Button>
               {message && <p className='mt-4 text-md font-medium'>{message}</p>}
             </form>
+
+<div className='flex items-center gap-4 mt-6'>
+  <hr className='flex-grow border-t border-border' />
+  <span className='text-sm text-muted-foreground'>OR</span>
+  <hr className='flex-grow border-t border-border' />
+</div>
+<div className='flex flex-col gap-3 mt-6'>
+  {/* Google Button */}
+  <Button
+    variant='secondary'
+    size='lg'
+    onClick={() => window.location.href = `${API_URL}/auth/google`}
+  >
+    <div className='flex items-center gap-3'>
+      <Icon icon='google' width={20} height={20} />
+      <span>Continue with Google</span>
+    </div>
+  </Button>
+
+  {/* Auth0 Button */}
+  <Button
+    variant='secondary'
+    size='lg'
+    onClick={() => window.location.href = `${API_URL}/auth/auth0`}
+  >
+    <div className='flex items-center gap-3'>
+      <Icon icon='auth0' width={20} height={20} />
+      <span>Continue with Auth0</span>
+    </div>
+  </Button>
+</div>
+
+
           </div>
           <p className='flex items-center justify-center gap-2 p-4 text-center text-md text-muted-foreground absolute bottom-0 w-full right-0'>
             <span className='text-[#A0AEC0]'>
