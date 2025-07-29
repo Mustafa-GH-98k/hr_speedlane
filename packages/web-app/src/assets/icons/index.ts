@@ -45,6 +45,8 @@ import Talent from './talent.svg';
 import TouchId from './touchid.svg';
 import Users from './users.svg';
 import Wallet from './wallet.svg';
+import Google from './google-logo.svg';
+import Auth0 from './auth0-logo.svg';
 
 const icons = {
   admin: Admin,
@@ -94,6 +96,8 @@ const icons = {
   touchId: TouchId,
   users: Users,
   wallet: Wallet,
+  google: Google,
+  auth0: Auth0,
 };
 
 export type IconName = keyof typeof icons;
