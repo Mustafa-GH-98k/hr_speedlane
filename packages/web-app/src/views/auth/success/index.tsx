@@ -9,7 +9,7 @@ const AuthSuccess = () => {
   const router = useRouter();
 
   useEffect(() => {
-    // router.replace('/');
+    router.replace('/');
 
     //! for showcase we add a delay 
     // const timer = setTimeout(() => {
