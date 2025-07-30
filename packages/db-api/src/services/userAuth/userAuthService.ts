@@ -15,6 +15,7 @@ import {
   getLoginTokenExpiration,
   getRefreshTokenExpiration,
 } from '@/utils/tokenExpiry';
+import { hashPassword } from '@/helpers';
 
 interface LoginWithEmailParams {
   email: string;
@@ -309,10 +310,13 @@ export const registerWithEmail = async ({ firstName, lastName, email, password  
     },
   });
 
+  //encrypt password
+  const passwordHash = await hashPassword(password);
+
   await writePrisma.userPassword.create({
     data: {
       userId: user.id,
-      password,
+      password : passwordHash, //TODO change name to passwordHash in schema
     },
   });
 
