@@ -4,6 +4,7 @@ import { ApiError } from '@/errorHandlers';
 import { ZodError, ZodIssue } from 'zod';
 import net from 'net';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import bcrypt from 'bcrypt';
 
 const PRISMA_NOT_FOUND_ERROR_CODES = ['P2025', 'P2001'];
 
@@ -98,3 +99,9 @@ export const handlePrismaError = ({
   }
   throw error;
 };
+
+export const hashPassword = async (password: string) => await bcrypt.hash(password, 10);
+
+// TODO refactor login to use this
+export const comparePassword = async (password: string, hash: string) =>
+  await bcrypt.compare(password, hash);
