@@ -131,13 +131,13 @@ export const logout = async (req: Request, res: Response) => {
 };
 
 export const passportAuthCallback = async (req: Request, res: Response) => {
-  const { providerUserId, firstName, lastName, email, photo, provider } =
+  const { providerUserId, firstName, lastName, email, photoUrl, provider } =
     req.user as {
       providerUserId: string;
       firstName: string;
       lastName: string;
       email: string;
-      photo?: string;
+      photoUrl?: string;
       provider: AuthProvider;
     };
 
@@ -148,7 +148,7 @@ export const passportAuthCallback = async (req: Request, res: Response) => {
         firstName,
         lastName,
         email,
-        photo,
+        _photoUrl: photoUrl,
         provider,
       });
 

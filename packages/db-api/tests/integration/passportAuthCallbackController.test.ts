@@ -6,6 +6,7 @@ import {
   COOKIE_REFRESH_TOKEN_EXPIRATION,
 } from '@/constants';
 import redis from '@/redis';
+import { Request, Response } from 'express';
 
 jest.mock('@/services/userAuth/providers/passportAuthProvider');
 jest.mock('@/helpers');
@@ -16,7 +17,7 @@ describe('passportAuthCallback controller', () => {
     await redis.quit();
   });
 
-  const mockReq = {
+  const mockReq: Partial<Request> = {
     user: {
       providerUserId: 'abc123',
       firstName: 'Test',
@@ -24,13 +25,13 @@ describe('passportAuthCallback controller', () => {
       email: 'test@example.com',
       provider: 'GOOGLE',
     },
-  } as any;
+  };
 
-  const mockRes = {
+  const mockRes: Partial<Response> = {
     cookie: jest.fn(),
     redirect: jest.fn(),
     set: jest.fn(),
-  } as any;
+  };
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -42,7 +43,7 @@ describe('passportAuthCallback controller', () => {
       refreshToken: 'refresh-token',
     });
 
-    await passportAuthCallback(mockReq, mockRes);
+    await passportAuthCallback(mockReq as Request, mockRes as Response);
 
     expect(mockRes.cookie).toHaveBeenCalledWith(
       'session',
@@ -85,7 +86,7 @@ describe('passportAuthCallback controller', () => {
     const error = new Error('Fake failure');
     (mockServiceCallback as jest.Mock).mockRejectedValue(error);
 
-    await passportAuthCallback(mockReq, mockRes);
+    await passportAuthCallback(mockReq as Request, mockRes as Response);
 
     expect(mockRes.set).toHaveBeenCalledWith(
       'Location',

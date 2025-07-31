@@ -9,7 +9,7 @@ interface HandlePassportAuthCallbackParams {
   firstName: string;
   lastName: string;
   email: string;
-  photo?: string;
+  _photoUrl?: string;
   provider: AuthProvider;
 }
 
@@ -19,6 +19,7 @@ export const passportAuthCallback = async ({
   firstName,
   lastName,
   provider,
+  _photoUrl,
 }: HandlePassportAuthCallbackParams) => {
   if (!process.env.JWT_SECRET) {
     throw new Error('Internal Server Error - Missing JWT_SECRET');

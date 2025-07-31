@@ -6,11 +6,17 @@ import {
 import {
   Strategy as Auth0Strategy,
   Profile as Auth0Profile,
-  VerifyFunction as VerifyAuth0Callback,
+  ExtraVerificationParams,
 } from 'passport-auth0';
 
 import passport from 'passport';
 import { AuthProvider } from '@prisma/client';
+
+type VerifyAuth0Callback = (
+  err?: Error | null | unknown,
+  user?: Express.User | false,
+  info?: object,
+) => void;
 
 passport.use(
   new GoogleStrategy(
@@ -32,7 +38,7 @@ passport.use(
         firstName: profile.name?.givenName,
         lastName: profile.name?.familyName,
         email: profile.emails?.[0].value,
-        photo: profile.photos?.[0].value,
+        photoUrl: profile.photos?.[0].value,
         provider: AuthProvider.GOOGLE,
       };
       return done(null, userPayload);
@@ -52,10 +58,10 @@ passport.use(
     (
       accessToken: string,
       refreshToken: string,
-      extraParams: any,
+      extraParams: ExtraVerificationParams,
       profile: Auth0Profile,
-      done: any,
-    ): VerifyAuth0Callback => {
+      done: VerifyAuth0Callback,
+    ) => {
       const userPayload = {
         providerUserId: profile.id,
         firstName: profile.name?.givenName, //TODO check if adding username instead if first name not provided
