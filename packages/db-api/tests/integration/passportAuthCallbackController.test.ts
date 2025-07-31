@@ -98,7 +98,7 @@ describe('passportAuthCallback controller', () => {
         res: mockRes,
         error,
         message: 'Internal Server Error',
-        source: 'userAuthController.googleAuthCallback',
+        source: 'userAuthController.passportAuthCallback',
         status: 302,
       }),
     );
