@@ -19,7 +19,7 @@ describe('Location Controller', () => {
   test('GET api/v1/locations should return 200 for authenticated users', async () => {
     const res = await request(app)
       .get('/api/v1/locations')
-      .set('Cookie', request_cookies.adminCookie.session);
+      .set('Cookie', request_cookies.employeeCookie.session);
     expect(res.statusCode).toEqual(200);
   });
 
@@ -32,7 +32,7 @@ describe('Location Controller', () => {
   test('GET api/v1/locations/count should return count as number for authenticated users', async () => {
     const res = await request(app)
       .get('/api/v1/locations/count')
-      .set('Cookie', request_cookies.adminCookie.session);
+      .set('Cookie', request_cookies.employeeCookie.session);
 
     expect(res.body.count).not.toBeNaN();
   });
