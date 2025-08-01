@@ -1,5 +1,5 @@
 import {
-  createSessionAndTokens,
+  upsertSessionAndTokens,
   linkProvider,
 } from '@/services/userAuth/providers/helpers';
 import { getRefreshTokenExpiration } from '@/utils/tokenExpiry';
@@ -19,7 +19,7 @@ describe('Passport Helper Functions', () => {
 
     it('should create session and tokens', async () => {
       const { accessToken, refreshToken: returnedRefreshToken } =
-        await createSessionAndTokens({
+        await upsertSessionAndTokens({
           userId: adminUserId,
           userRole: adminUserRole,
           sessionId,

@@ -20,6 +20,7 @@ const LoginError = () => {
             <Button variant='default'>Try Again</Button>
           </Link>
           <Link href='/register'>
+            //TODO implement register route
             <Button variant='secondary'>Register</Button>
           </Link>
         </div>

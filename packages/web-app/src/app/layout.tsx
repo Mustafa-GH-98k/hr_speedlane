@@ -26,7 +26,8 @@ const RootLayout = ({ children }: Readonly<RootLayoutPropTypes>) => {
           'min-h-screen bg-background antialiased',
           manrope.className,
         )}
-        data-theme='dark'
+        // TODO implement dark mode toggle button
+        // data-theme='dark'
       >
         <AuthProvider>
           <ThemeProvider>

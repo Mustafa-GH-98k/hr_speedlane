@@ -17,7 +17,7 @@ export interface UserWithRole {
 }
 // === Session & Token Helpers ===
 
-export const createSessionAndTokens = async ({
+export const upsertSessionAndTokens = async ({
   userId,
   userRole,
   sessionId,

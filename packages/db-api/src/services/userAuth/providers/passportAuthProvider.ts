@@ -2,7 +2,7 @@ import { readPrisma, writePrisma } from '@/prisma';
 import { AuthProvider, UserRole } from '@prisma/client';
 import { getRefreshTokenExpiration } from '@/utils/tokenExpiry';
 import { v4 as uuidv4 } from 'uuid';
-import { createSessionAndTokens, linkProvider, UserWithRole } from './helpers';
+import { upsertSessionAndTokens, linkProvider, UserWithRole } from './helpers';
 
 interface HandlePassportAuthCallbackParams {
   providerUserId: string;
@@ -46,7 +46,7 @@ export const passportAuthCallback = async ({
 
   if (userProviderAuth) {
     console.log('Provider account linked. Logging in user.');
-    return createSessionAndTokens({
+    return upsertSessionAndTokens({
       userId: userProviderAuth.user.id,
       userRole: userProviderAuth.user.role,
       sessionId,
@@ -63,7 +63,7 @@ export const passportAuthCallback = async ({
   if (user) {
     console.log('User found by email. Linking provider.');
     await linkProviderToExistingUser(user, providerUserId, provider);
-    return createSessionAndTokens({
+    return upsertSessionAndTokens({
       userId: user.id,
       userRole: user.role,
       sessionId,
@@ -82,7 +82,7 @@ export const passportAuthCallback = async ({
     provider,
   );
 
-  return createSessionAndTokens({
+  return upsertSessionAndTokens({
     userId: newUser.id,
     userRole: newUser.role,
     sessionId,
