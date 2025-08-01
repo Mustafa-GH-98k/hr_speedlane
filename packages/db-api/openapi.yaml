@@ -157,7 +157,45 @@ paths:
       responses:
         '200':
           description: Successfully logged out.
+  /auth/google:
+    get:
+      summary: 'Start Google OAuth login'
+      tags:
+        - Authentication
+      responses:
+        302:
+          description: 'Redirects user to Google for authentication'
 
+  /auth/google/callback:
+    get:
+      summary: 'Google OAuth callback'
+      tags:
+        - Authentication
+      responses:
+        302:
+          description: 'Redirects to frontend after successful login, sets cookies'
+        302-error:
+          description: 'Redirects to login error page on failure'
+
+  /auth/auth0:
+    get:
+      summary: 'Start Auth0 OAuth login'
+      tags:
+        - Authentication
+      responses:
+        302:
+          description: 'Redirects user to Auth0 for authentication'
+
+  /auth/auth0/callback:
+    get:
+      summary: 'Auth0 OAuth callback'
+      tags:
+        - Authentication
+      responses:
+        302:
+          description: 'Redirects to frontend after successful login, sets cookies'
+        302-error:
+          description: 'Redirects to login error page on failure'
   /locations:
     get:
       summary: Retrieve a list of locations

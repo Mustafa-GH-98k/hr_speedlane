@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
 import { FlatCompat } from '@eslint/eslintrc';
+import unusedImportsPlugin from 'eslint-plugin-unused-imports';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,7 +16,7 @@ const compat = new FlatCompat({
 
 export default [
   {
-    ignores: ['**/dist/*', '**/coverage/*'],
+    ignores: ['**/dist/*', '**/coverage/*', '**/playground*'],
   },
   ...compat.extends(
     'eslint:recommended',
@@ -25,6 +26,7 @@ export default [
   {
     plugins: {
       prettier,
+      'unused-imports': unusedImportsPlugin,
     },
     languageOptions: {
       globals: {
@@ -40,6 +42,16 @@ export default [
           varsIgnorePattern: '^_',
           argsIgnorePattern: '^_',
           caughtErrorsIgnorePattern: '^_',
+        },
+      ],
+      'unused-imports/no-unused-imports': 'error',
+      'unused-imports/no-unused-vars': [
+        'warn',
+        {
+          vars: 'all',
+          varsIgnorePattern: '^_',
+          args: 'after-used',
+          argsIgnorePattern: '^_',
         },
       ],
     },

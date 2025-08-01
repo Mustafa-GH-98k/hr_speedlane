@@ -5,6 +5,8 @@ import {
   COOKIE_ACCESS_TOKEN_EXPIRATION,
   COOKIE_REFRESH_TOKEN_EXPIRATION,
 } from '@/constants';
+import { AuthProvider } from '@prisma/client';
+import * as passportAuthProvider from '@/services/userAuth/providers/passportAuthProvider';
 
 export const loginWithEmail = async (req: Request, res: Response) => {
   const { email, password } = req.body;
@@ -124,6 +126,62 @@ export const logout = async (req: Request, res: Response) => {
       error: err,
       message: `Internal Server Error`,
       source: 'userAuthController.logout',
+    });
+  }
+};
+
+export const passportAuthCallback = async (req: Request, res: Response) => {
+  const { providerUserId, firstName, lastName, email, photoUrl, provider } =
+    req.user as {
+      providerUserId: string;
+      firstName: string;
+      lastName: string;
+      email: string;
+      photoUrl?: string;
+      provider: AuthProvider;
+    };
+
+  try {
+    const { accessToken, refreshToken } =
+      await passportAuthProvider.passportAuthCallback({
+        providerUserId,
+        firstName,
+        lastName,
+        email,
+        _photoUrl: photoUrl,
+        provider,
+      });
+
+    res.cookie('session', accessToken, {
+      httpOnly: true, // cookie inaccessible to JavaScript
+      secure: process.env.NODE_ENV !== 'development', // Ensure it's only sent over HTTPS
+      sameSite: 'strict', // Strict CSRF prevention
+      maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION,
+    });
+
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== 'development',
+      sameSite: 'strict',
+      maxAge: COOKIE_REFRESH_TOKEN_EXPIRATION,
+      // path: '/refresh', //only send on refresh route
+    });
+
+    res.cookie('loggedIn', '1', {
+      secure: process.env.NODE_ENV !== 'development',
+      sameSite: 'strict',
+      httpOnly: false,
+    });
+    res.redirect(`${process.env.FRONTEND_ORIGIN!}/auth/success`); // redirect to front
+  } catch (err) {
+    res.set('Location', `${process.env.FRONTEND_ORIGIN}/login/error`); // redirect to failed auth page
+
+    return handleErrorResponse({
+      res,
+      error: err,
+      message: `Internal Server Error`,
+      source: 'userAuthController.googleAuthCallback',
+      status: 302,
     });
   }
 };

@@ -37,12 +37,12 @@ export const authMiddleware = async (
     const decoded = jwt.verify(session, process.env.JWT_SECRET);
     const { sessionId } = decoded as { sessionId: string };
 
-    const userAuth = await readPrisma.userAuth.findFirst({
+    const userSession = await readPrisma.userSession.findFirst({
       where: { sessionId },
       select: { userId: true },
     });
 
-    if (!userAuth) {
+    if (!userSession) {
       return handleErrorResponse({
         res,
         error: new UnauthorizedError('Session invalid'),
@@ -51,7 +51,7 @@ export const authMiddleware = async (
     }
 
     const user = await readPrisma.user.findUnique({
-      where: { id: userAuth.userId, deletedAt: null },
+      where: { id: userSession.userId, deletedAt: null },
       select: {
         id: true,
         email: true,

@@ -43,7 +43,7 @@ export const generateLoginToken = async (userId: number) => {
   const loginTokenExpiresAt = getLoginTokenExpiration();
 
   // Store the token in the UserAuth table
-  await writePrisma.userAuth.upsert({
+  await writePrisma.userSession.upsert({
     where: { userId: userId },
     update: {
       loginToken,
@@ -79,15 +79,25 @@ export const loginWithEmail = async ({
 
   const user = await readPrisma.user.findUnique({
     where: { email, deletedAt: null },
+    include: {
+      userPassword: true,
+    },
   });
 
   if (!user) {
     throw new NotFoundError('Invalid credentials');
   }
 
-  const isPasswordValid = await bcrypt.compare(password, user.password);
+  const userPassword = user.userPassword;
+
+  if (!userPassword) {
+    throw new NotFoundError('Invalid credentials');
+  }
+
+  const isPasswordValid = await bcrypt.compare(password, userPassword.password);
+
   if (!isPasswordValid) {
-    throw new UnauthorizedError('Invalid credentials');
+    throw new UnauthorizedError('Invalid credentials'); // TODO change the unauthorized error to notfound
   }
 
   const cacheKey = generateCacheKey(RedisResource.LoginAttempt, { email });
@@ -138,20 +148,20 @@ export const validateLoginToken = async ({
   }
 
   // Find the auth record with the provided loginToken
-  const userAuth = await readPrisma.userAuth.findFirst({
+  const userSession = await readPrisma.userSession.findFirst({
     where: { loginToken },
   });
 
-  if (!userAuth || userAuth.loginToken !== loginToken) {
+  if (!userSession || userSession.loginToken !== loginToken) {
     throw new UnauthorizedError('Invalid login token');
   }
 
   if (
-    userAuth.loginTokenExpiresAt &&
-    new Date() > userAuth.loginTokenExpiresAt
+    userSession.loginTokenExpiresAt &&
+    new Date() > userSession.loginTokenExpiresAt
   ) {
-    await writePrisma.userAuth.update({
-      where: { userId: userAuth.userId },
+    await writePrisma.userSession.update({
+      where: { userId: userSession.userId },
       data: {
         loginToken: null,
       },
@@ -163,7 +173,7 @@ export const validateLoginToken = async ({
   const sessionId = uuidv4();
   const refreshToken = uuidv4();
   const refreshTokenExpiresAt = getRefreshTokenExpiration();
-  const userId = userAuth.userId;
+  const userId = userSession.userId;
   const userRole = await readPrisma.user.findUnique({
     where: { id: userId },
     select: { role: true },
@@ -175,8 +185,8 @@ export const validateLoginToken = async ({
     userRole,
   };
 
-  await writePrisma.userAuth.update({
-    where: { userId: userAuth.userId },
+  await writePrisma.userSession.update({
+    where: { userId: userSession.userId },
     data: {
       loginToken: null,
       refreshToken,
@@ -203,21 +213,21 @@ export const refreshAccessToken = async ({
     throw new BadRequestError('Invalid refresh token');
   }
 
-  const userAuth = await readPrisma.userAuth.findFirst({
+  const userSession = await readPrisma.userSession.findFirst({
     where: { refreshToken },
   });
 
-  if (!userAuth || userAuth.refreshToken !== refreshToken) {
+  if (!userSession || userSession.refreshToken !== refreshToken) {
     throw new UnauthorizedError('Invalid refresh token');
   }
 
   if (
-    userAuth.refreshTokenExpiresAt &&
-    new Date() > userAuth.refreshTokenExpiresAt
+    userSession.refreshTokenExpiresAt &&
+    new Date() > userSession.refreshTokenExpiresAt
   ) {
     //invalidate session
-    await writePrisma.userAuth.update({
-      where: { id: userAuth.id },
+    await writePrisma.userSession.update({
+      where: { id: userSession.id },
       data: {
         sessionId: null,
         refreshToken: null,
@@ -228,9 +238,9 @@ export const refreshAccessToken = async ({
   }
 
   //TODO keep track of previous refresh token (next steps , might increase overhead)
-  const sessionId = userAuth.sessionId;
+  const sessionId = userSession.sessionId;
   const newRefreshToken = uuidv4(); //rotate refresh token
-  const userId = userAuth.userId;
+  const userId = userSession.userId;
   const userRole = await readPrisma.user.findUnique({
     where: { id: userId },
     select: { role: true },
@@ -242,8 +252,8 @@ export const refreshAccessToken = async ({
     userRole,
   };
 
-  await writePrisma.userAuth.update({
-    where: { userId: userAuth.userId },
+  await writePrisma.userSession.update({
+    where: { userId: userSession.userId },
     data: {
       refreshToken: newRefreshToken,
       sessionId,
@@ -259,7 +269,7 @@ export const refreshAccessToken = async ({
 
 export const logout = async ({ id }: LogoutParams) => {
   // TODO check if user exists
-  await writePrisma.userAuth.update({
+  await writePrisma.userSession.update({
     where: { userId: id },
     data: {
       loginToken: null,

@@ -216,7 +216,6 @@ export const createUser = async ({
       data: {
         firstName,
         lastName,
-        password,
         email,
         role,
         locationId,
@@ -225,6 +224,13 @@ export const createUser = async ({
       },
       select: {
         id: true,
+      },
+    });
+    //add a local authentication method
+    await writePrisma.userPassword.create({
+      data: {
+        userId: newUser.id,
+        password: password,
       },
     });
     if (reportsToId) {

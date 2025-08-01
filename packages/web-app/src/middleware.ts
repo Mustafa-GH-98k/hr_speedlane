@@ -1,7 +1,11 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
-const publicRoutes: RegExp[] = [/^\/login$/, /^\/login\/[^\/]+$/];
+const publicRoutes: RegExp[] = [
+  /^\/login$/,
+  /^\/login\/[^\/]+$/,
+  /^\/auth\/success$/,
+];
 
 export function middleware(req: NextRequest) {
   const isLoggedIn = req.cookies.get('loggedIn');

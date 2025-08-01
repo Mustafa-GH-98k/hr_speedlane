@@ -50,11 +50,14 @@ export const handleErrorResponse = ({
     errorMessage = error.message;
   }
 
-  if (error instanceof ZodError) {
-    errorStatus = 400;
-  } else if (error instanceof ApiError) {
-    errorStatus = error.statusCode;
+  if (!status) {
+    if (error instanceof ZodError) {
+      errorStatus = 400;
+    } else if (error instanceof ApiError) {
+      errorStatus = error.statusCode;
+    }
   }
+
   if (process.env.NODE_ENV !== 'test') {
     console.log(
       `Error in ${source}: ${errorMessage} - Request Body: ${reqBodyJson}`,

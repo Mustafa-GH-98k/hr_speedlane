@@ -28,6 +28,12 @@ enum JobType {
   @@schema("jobs")
 }
 
+enum AuthProvider {
+  GOOGLE
+  AUTH0
+  @@schema("public")
+}
+
 enum UserRole {
   ADMIN
   EMPLOYEE
@@ -95,7 +101,6 @@ model User {
   email         String    @unique
   firstName     String
   lastName      String
-  password     String
   locationId    Int
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -115,7 +120,9 @@ model User {
   userTeams        UserTeam[]
   userDepartments  UserDepartment[]
   userPerks        UserPerk[]
-  userAuth         UserAuth[]
+  userSessions         UserSession[]
+  userAuthMethods UserAuthMethod[]
+  userPassword   UserPassword? @relation("UserToPassword")
   skills           Skill[]
 
   createdTodos            Todo[]           @relation("TodoCreatedBy")
@@ -130,7 +137,7 @@ model User {
   @@schema("public")
 }
 
-model UserAuth {
+model UserSession {
   id           Int       @id @default(autoincrement())
   userId       Int       @unique
   loginToken   String?
@@ -146,6 +153,31 @@ model UserAuth {
   @@index([loginToken])
   @@index([refreshToken])
   @@index([sessionId])
+  @@schema("public")
+}
+
+model UserAuthMethod {
+  id                  Int          @id @default(autoincrement())
+  userId              Int          
+
+  provider            AuthProvider 
+  providerUserId      String // ID for provider
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+  @@schema("public")
+}
+
+model UserPassword {
+  id       Int    @id @default(autoincrement())
+  userId   Int    @unique
+  password String
+
+  user     User   @relation("UserToPassword", fields: [userId], references: [id])
+
+  @@index([userId])
   @@schema("public")
 }
 

@@ -2,14 +2,14 @@ import request from 'supertest';
 import { app } from '@/index';
 import { writePrisma, readPrisma, jobsPrisma } from '@/prisma'; // adjust if needed
 import jwt from 'jsonwebtoken';
-import { RoleToCookies, Cookies } from './constants';
+import { RoleToCookies, Cookies } from '../constants';
 import {
   getCookies,
   getCookieValue,
   parseCookies,
   normalizeSetCookieHeader,
-} from './helper';
-import { RoleToUserId } from './constants';
+} from '../helper';
+import { RoleToUserId } from '../constants';
 import redis from '@/redis';
 
 if (!process.env.JWT_SECRET) {
@@ -20,6 +20,10 @@ const adminUserId = RoleToUserId.ADMIN;
 let request_cookies: RoleToCookies;
 
 describe('User Auth Controller', () => {
+  beforeAll(async () => {
+    await redis.flushdb();
+  });
+
   afterAll(async () => {
     await redis.quit();
   });
@@ -69,17 +73,17 @@ describe('User Auth Controller', () => {
       ).not.toThrow();
 
       // DB checks
-      const userAuth = await readPrisma.userAuth.findUnique({
+      const userSession = await readPrisma.userSession.findUnique({
         where: { userId: adminUserId },
       });
 
-      expect(userAuth?.refreshToken).toBe(
+      expect(userSession?.refreshToken).toBe(
         getCookieValue(responseCookies.refreshToken),
       );
-      expect(userAuth?.sessionId).toBeDefined();
+      expect(userSession?.sessionId).toBeDefined();
 
       // cleanup
-      await writePrisma.userAuth.update({
+      await writePrisma.userSession.update({
         where: { userId: adminUserId },
         data: {
           refreshToken: getCookieValue(initialRefreshToken),
@@ -88,7 +92,7 @@ describe('User Auth Controller', () => {
     });
 
     it('should return 401 and invalidate the session when refresh token is invalid', async () => {
-      const initialUserAuthRecord = await readPrisma.userAuth.findUnique({
+      const initialUserSessionRecord = await readPrisma.userSession.findUnique({
         where: { userId: adminUserId },
         select: {
           refreshTokenExpiresAt: true,
@@ -97,7 +101,7 @@ describe('User Auth Controller', () => {
         },
       });
       // expire the token in DB
-      await writePrisma.userAuth.update({
+      await writePrisma.userSession.update({
         where: { userId: adminUserId },
         data: {
           refreshTokenExpiresAt: new Date(Date.now() - 60 * 1000), // 1 minute ago
@@ -109,20 +113,21 @@ describe('User Auth Controller', () => {
         .set('Cookie', [`${initialAccessToken}`, `${initialRefreshToken}`]);
 
       // DB checks
-      const userAuth = await readPrisma.userAuth.findUnique({
+      const userSession = await readPrisma.userSession.findUnique({
         where: { userId: adminUserId },
       });
 
-      expect(userAuth?.refreshToken).toBeNull();
-      expect(userAuth?.sessionId).toBeNull();
+      expect(userSession?.refreshToken).toBeNull();
+      expect(userSession?.sessionId).toBeNull();
 
       //cleanup
-      await writePrisma.userAuth.update({
+      await writePrisma.userSession.update({
         where: { userId: adminUserId },
         data: {
-          refreshTokenExpiresAt: initialUserAuthRecord?.refreshTokenExpiresAt,
-          refreshToken: initialUserAuthRecord?.refreshToken,
-          sessionId: initialUserAuthRecord?.sessionId,
+          refreshTokenExpiresAt:
+            initialUserSessionRecord?.refreshTokenExpiresAt,
+          refreshToken: initialUserSessionRecord?.refreshToken,
+          sessionId: initialUserSessionRecord?.sessionId,
         },
       });
     });

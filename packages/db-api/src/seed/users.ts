@@ -120,6 +120,11 @@ const usersGroups = [
   { userId: 5, groupId: 3 },
 ];
 
+const usersUserPasswords = users.map((user, index) => ({
+  userId: index + 1,
+  password: user.password,
+}));
+
 export const seedUsers = async () => {
   await writePrisma.$transaction(async (prisma: Prisma.TransactionClient) => {
     await Promise.all(
@@ -128,7 +133,6 @@ export const seedUsers = async () => {
           data: {
             firstName: user.firstName,
             lastName: user.lastName,
-            password: user.password,
             email: user.email,
             locationId: user.locationId,
             role: user.role as UserRole,
@@ -144,6 +148,13 @@ export const seedUsers = async () => {
 };
 
 const seedUserRelations = async () => {
+  usersUserPasswords.forEach(async (userUserPassword) => {
+    await writePrisma.userPassword.create({
+      data: {
+        ...userUserPassword,
+      },
+    });
+  });
   usersDepartments.forEach(async (userDepartment) => {
     await writePrisma.userDepartment.create({
       data: {

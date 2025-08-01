@@ -10,6 +10,9 @@ import userAuthRouter from './routes/userAuthRoutes';
 import userRouter from './routes/userRoutes';
 import { writePrisma, readPrisma, adminPrisma } from '@/prisma';
 import redis from '@/redis';
+import '@/passport';
+import passport from 'passport';
+import session from 'express-session';
 
 export let server: Server | null = null;
 const port = parseInt(process.env.PORT || '5000', 10);
@@ -37,15 +40,30 @@ const startServer = async () => {
 app.use(express.json());
 app.use(cookieParser());
 
-// TODO: Replace origin with environment variable or configuration
 const corsOptions = {
-  origin: 'http://localhost:3000',
+  origin: process.env.FRONTEND_ORIGIN!,
   credentials: true,
 };
 app.use(cors(corsOptions));
 
 const swaggerDocument = YAML.load('./openapi.yaml');
 app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET!,
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+      sameSite: 'lax', //TODO recheck if best option for passport
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+    },
+  }),
+);
+
+app.use(passport.initialize());
+app.use(passport.session());
 
 const routers = [locationRouter, userAuthRouter, userRouter];
 
@@ -64,6 +82,7 @@ export const resourceManager = {
   readPrisma,
   adminPrisma,
   redis,
+
   async closeAll() {
     try {
       await this.writePrisma.$disconnect();
