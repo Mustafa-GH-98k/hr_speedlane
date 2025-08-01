@@ -21,8 +21,8 @@ describe('Location Controller', () => {
     const res = await request(app)
       .get('/api/v1/locations')
       .set('Cookie', request_cookies.managerCookie.session);
-      //FIXME temporarily set to manager as it's the only record that no other test uses
-      // relying on static data is unreliable
+    //FIXME temporarily set to manager as it's the only record that no other test uses
+    // relying on static data is unreliable
     expect(res.statusCode).toEqual(200);
   });
 
