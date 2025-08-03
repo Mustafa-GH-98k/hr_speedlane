@@ -12,6 +12,7 @@ import { Input as ShadcnInput } from '@/components/shadcn-ui/input';
 import { Icon } from '@/components/ui/icon';
 import { useReadOnly } from '@/contexts/read-only-context';
 import { cn } from '@/lib/utils';
+import { FormError } from './form-error';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -114,12 +115,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             </button>
           )}
         </div>
-        {error && (
-          <div className='flex items-center gap-2 text-sm text-red-600'>
-            <Icon icon='alertCircle' width={18} height={18} />
-            <span className='text-sm font-regular'>{error}</span>
-          </div>
-        )}
+        {error && <FormError error={error} />}
       </div>
     );
   },
