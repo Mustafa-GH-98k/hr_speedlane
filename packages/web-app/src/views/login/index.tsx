@@ -120,10 +120,12 @@ const Login = () => {
                 id='password'
                 type='password'
                 label='Your password'
+                placeholder='yourPassword'
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 error={error ?? undefined}
+                inputWrapperClassName='[&_input]:border [&_input]:border-transparent [&_input:focus]:border-blue-500'
               />
               <Button
                 className='mt-8 text-lg leading-lg py-5 font-bold'
