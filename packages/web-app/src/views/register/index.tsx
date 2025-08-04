@@ -23,10 +23,10 @@ const Register = () => {
     usePasswordValidation();
   const [registerAttempted, setRegisterAttempted] = useState(false);
 
-  const [email, setEmail] = useState('test@test.co');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [firstName, setFirstName] = useState('John');
-  const [lastName, setLastName] = useState('Doe');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
 
   const [message, setMessage] = useState('');
   const [apiError, setApiError] = useState<string | null>(null);
