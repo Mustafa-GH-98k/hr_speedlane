@@ -52,7 +52,7 @@
   // Default light theme
   :root {
     --color-background: var(--color-greyscale-50);
-    --color-forground: var(--color-greyscale-900);
+    --color-foreground: var(--color-greyscale-900);
 
     --color-primary: hsl(158, 61%, 40%);
     --color-primary-400: hsl(158, 61%, 40%);
@@ -93,7 +93,7 @@
   // Dark theme
   [data-theme='dark'] {
     --color-background: var(--color-greyscale-900);
-    --color-forground: var(--color-pure-white);
+    --color-foreground: var(--color-pure-white);
 
     --color-primary: hsl(158, 61%, 40%);
     --color-primary-400: hsl(158, 61%, 40%);
@@ -134,7 +134,7 @@
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border ;
   }
   body {
     @apply bg-background text-foreground;
