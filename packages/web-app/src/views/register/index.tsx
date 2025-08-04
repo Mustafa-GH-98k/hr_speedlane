@@ -109,14 +109,14 @@ const Register = () => {
           {/* register from */}
   <div className='flex flex-col gap-8 w-full max-w-[480px]'>
           <div className='flex flex-col gap-8 relative lg:w-[480px]'>
-            <div className='absolute hidden lg:block -top-20 xl:-left-20'>
+            <div className='absolute hidden lg:block -top-25 -left-16  xl:-left-20'>
               <Icon icon='ornament' width='100' height='61' />
             </div>
             <div className='flex items-center justify-center lg:hidden gap-2.5 mt-6'>
               <Icon icon='logo' width='24' height='24' />
               <span className='text-h5 font-bold leading-h5'>HR</span>
             </div>
-            <h1 className='text-h4 text-secondary text-center font-bold leading-h4'>
+            <h1 className='text-h4 text-secondary text-center font-bold leading-h4 mt-5'>
               Register an account
             </h1>
             <form onSubmit={handleRegister} className='flex flex-col'>
@@ -175,6 +175,15 @@ const Register = () => {
                 Register
               </Button>
               {message && <p className='mt-4 text-md font-medium'>{message}</p>}
+
+              {/* login link */}
+              <div className='mt-6 text-center text-sm text-muted-foreground'>
+  Already have an account?{' '}
+  <Link href='/login' className='font-medium text-primary hover:underline'>
+    Log in
+  </Link>
+</div>
+
             </form>
 
             <div className='flex items-center gap-4 mt-6'>

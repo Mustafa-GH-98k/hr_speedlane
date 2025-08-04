@@ -88,16 +88,18 @@ const Login = () => {
             </p>
           </div>
         </div>
-        <div className='w-full lg:w-1/2 h-screen flex flex-col lg:justify-center lg:items-center relative'>
+        <div className='w-full lg:w-1/2 h-screen flex flex-col relative'>
+        <div className='flex-1 overflow-y-auto px-4 py-8 flex justify-center'>
+  <div className='flex flex-col gap-8 w-full max-w-[480px]'>
           <div className='flex flex-col gap-8 relative lg:w-[480px]'>
-            <div className='absolute hidden lg:block -top-20 xl:-left-20'>
+            <div className='absolute hidden lg:block -top-2 -left-16 xl:-left-20'>
               <Icon icon='ornament' width='100' height='61' />
             </div>
             <div className='flex items-center justify-center lg:hidden gap-2.5 mt-6'>
               <Icon icon='logo' width='24' height='24' />
               <span className='text-h5 font-bold leading-h5'>HR</span>
             </div>
-            <h1 className='text-h4 text-secondary text-center font-bold leading-h4'>
+            <h1 className='text-h4 text-secondary text-center font-bold leading-h4 mt-5'>
               Login first to your account
             </h1>
             <form onSubmit={handleLogin} className='flex flex-col'>
@@ -137,6 +139,14 @@ const Login = () => {
                 Login
               </Button>
               {message && <p className='mt-4 text-md font-medium'>{message}</p>}
+
+              {/* login link */}
+              <div className='mt-6 text-center text-sm text-muted-foreground'>
+              Don’t have an account?{' '}
+  <Link href='/register' className='font-medium text-primary hover:underline'>
+    Register
+  </Link>
+</div>
             </form>
 
             <div className='flex items-center gap-4 mt-6'>
@@ -172,7 +182,10 @@ const Login = () => {
               </Button>
             </div>
           </div>
-          <p className='flex items-center justify-center gap-2 p-4 text-center text-md text-muted-foreground absolute bottom-0 w-full right-0'>
+          </div>
+          </div>
+          
+          <p className='flex items-center justify-center gap-2 p-4 text-center text-md text-muted-foreground'>
             <span className='text-[#A0AEC0]'>
               © {new Date().getFullYear()} HR . Alrights reserved.
             </span>
