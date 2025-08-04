@@ -18,7 +18,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   required?: boolean;
   variant?: 'default' | 'password';
-  error?: string;
+  error?: string | string[];
   leftAddon?: ReactNode;
   rightAddon?: ReactNode;
   labelClassName?: HTMLAttributes<HTMLLabelElement>['className'];
