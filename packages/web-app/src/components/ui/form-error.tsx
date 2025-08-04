@@ -13,7 +13,6 @@ export const FormError = forwardRef<HTMLInputElement, FormErrorProps>(
     ref ,
 
 ) => {
-    console.log(error)
     return (
         <div className='flex items-start gap-2 text-sm text-red-600'>
             <Icon icon='alertCircle' width={18} height={18} />
