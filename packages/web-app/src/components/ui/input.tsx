@@ -66,7 +66,12 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className={cn('flex flex-col gap-2.5', className)}>
         {label && (
-          <label className={cn('text-md font-medium text-foreground', labelClassName)}>
+          <label
+            className={cn(
+              'text-md font-medium text-foreground',
+              labelClassName,
+            )}
+          >
             {label}{' '}
             {required && (
               <span className='text-red-500 text-md font-medium'>*</span>

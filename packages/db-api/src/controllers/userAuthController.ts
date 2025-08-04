@@ -190,12 +190,13 @@ export const registerWithEmail = async (req: Request, res: Response) => {
   const { firstName, lastName, email, password } = req.body;
 
   try {
-    const { accessToken, refreshToken } = await userAuthService.registerWithEmail({
-      firstName,
-      lastName,
-      email,  
-      password,
-    });
+    const { accessToken, refreshToken } =
+      await userAuthService.registerWithEmail({
+        firstName,
+        lastName,
+        email,
+        password,
+      });
 
     res.cookie('session', accessToken, {
       httpOnly: true,
@@ -203,8 +204,8 @@ export const registerWithEmail = async (req: Request, res: Response) => {
       sameSite: 'strict',
       maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION,
     });
-    
-    //TODO update refresh token path 
+
+    //TODO update refresh token path
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV !== 'development',
@@ -213,13 +214,12 @@ export const registerWithEmail = async (req: Request, res: Response) => {
     });
 
     return handleSuccessResponse(res, { message: 'User has been registered' });
-
   } catch (error) {
     handleErrorResponse({
       res,
       error,
       message: `Error logging in with email: ${email}`,
-      source: "userAuthController.registerWithEmail",
+      source: 'userAuthController.registerWithEmail',
     });
   }
 };

@@ -100,7 +100,8 @@ export const handlePrismaError = ({
   throw error;
 };
 
-export const hashPassword = async (password: string) => await bcrypt.hash(password, 10);
+export const hashPassword = async (password: string) =>
+  await bcrypt.hash(password, 10);
 
 // TODO refactor login to use this
 export const comparePassword = async (password: string, hash: string) =>

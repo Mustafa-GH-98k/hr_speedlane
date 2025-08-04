@@ -41,7 +41,6 @@ interface RegisterParams {
   email: string;
 }
 
-
 export const generateLoginToken = async (userId: number) => {
   const loginToken = uuidv4();
   if (process.env.NODE_ENV === 'development') {
@@ -290,12 +289,17 @@ export const logout = async ({ id }: LogoutParams) => {
   return { message: 'Logout Successful' };
 };
 
-export const registerWithEmail = async ({ firstName, lastName, email, password  }: RegisterParams) => {
+export const registerWithEmail = async ({
+  firstName,
+  lastName,
+  email,
+  password,
+}: RegisterParams) => {
   // TODO recheck if location and reportsTo , worksetting ids are passable in this context
   const existsUser = await readPrisma.user.findUnique({
     where: { email },
   });
-  
+
   if (existsUser) {
     throw new BadRequestError('User already exists');
   }
@@ -305,7 +309,7 @@ export const registerWithEmail = async ({ firstName, lastName, email, password  
       firstName,
       lastName,
       email,
-      role : UserRole.ADMIN,
+      role: UserRole.ADMIN,
       locationId: COMPANY_ID,
     },
   });
@@ -316,18 +320,16 @@ export const registerWithEmail = async ({ firstName, lastName, email, password  
   await writePrisma.userPassword.create({
     data: {
       userId: user.id,
-      password : passwordHash, //TODO change name to passwordHash in schema
+      password: passwordHash, //TODO change name to passwordHash in schema
     },
   });
 
   // TODO send account verification email
-  // auth features set ups examples:  locking features that requires verification 
-
+  // auth features set ups examples:  locking features that requires verification
 
   const refreshToken = uuidv4();
   createUserSession(user.id, refreshToken);
 
-  
   const session_jwt_playload = createUserSessionJwtPayload(user.id, user.role);
   const accessToken = jwt.sign(session_jwt_playload, process.env.JWT_SECRET!, {
     expiresIn: ACCESS_TOKEN_EXPIRATION,
@@ -337,7 +339,7 @@ export const registerWithEmail = async ({ firstName, lastName, email, password  
 };
 
 //TODO refactor code to use these functions
-const createUserSessionJwtPayload = (userId : number , userRole : string)=>{
+const createUserSessionJwtPayload = (userId: number, userRole: string) => {
   const sessionId = uuidv4();
 
   const session_jwt_playload = {
@@ -346,20 +348,20 @@ const createUserSessionJwtPayload = (userId : number , userRole : string)=>{
     userRole,
   };
 
-  return session_jwt_playload
-}
+  return session_jwt_playload;
+};
 
-const createUserSession = async(userId : number , refreshToken : string)=>{
+const createUserSession = async (userId: number, refreshToken: string) => {
   const refreshTokenExpiresAt = getRefreshTokenExpiration();
   const sessionId = uuidv4();
 
   await writePrisma.userSession.create({
     data: {
       sessionId,
-      userId ,
+      userId,
       loginToken: null,
       refreshToken,
       refreshTokenExpiresAt,
     },
-  })
-}
+  });
+};

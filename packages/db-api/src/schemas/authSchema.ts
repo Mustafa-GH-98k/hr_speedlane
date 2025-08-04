@@ -21,12 +21,11 @@ export const passportUserSchema = z.object({
   provider: enumFieldValidator('provider', AuthProvider),
 });
 
-
 export const registerWithEmailUserSchema = z.object({
   body: z.object({
     email: emailFieldValidator('email'),
     password: passwordStrengthValidator('password'),
     firstName: stringFieldValidator('firstName'),
     lastName: stringFieldValidator('lastName'),
-  })
+  }),
 });

@@ -63,64 +63,64 @@ paths:
                     type: string
                     example: 'Login token generated and email job created successfully'
   /register:
-      post:
-        summary: Register a user
-        tags:
-          - Authentication
-        requestBody:
-          description: The email address, password, first name, and last name of the user to register
-          required: true
+    post:
+      summary: Register a user
+      tags:
+        - Authentication
+      requestBody:
+        description: The email address, password, first name, and last name of the user to register
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: 'admin@test.com'
+                password:
+                  type: string
+                  format: password
+                  example: 'password123'
+                firstName:
+                  type: string
+                  example: 'John'
+                lastName:
+                  type: string
+                  example: 'Doe'
+      security: []
+      responses:
+        201:
+          description: User registered successfully
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  email:
+                  message:
                     type: string
-                    format: email
-                    example: 'admin@test.com'
-                  password:
+                    example: 'User registered successfully'
+        400:
+          description: Validation errors
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
                     type: string
-                    format: password
-                    example: 'password123'
-                  firstName:
+                    example: 'User already exists , password must contain at least one special character'
+        500:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
                     type: string
-                    example: 'John'
-                  lastName:
-                    type: string
-                    example: 'Doe'
-        security: []
-        responses:
-          201:
-            description: User registered successfully
-            content:
-              application/json:
-                schema:
-                  type: object
-                  properties:
-                    message:
-                      type: string
-                      example: 'User registered successfully'
-          400:
-            description: Validation errors
-            content:
-              application/json:
-                schema:
-                  type: object
-                  properties:
-                    message:
-                      type: string
-                      example: 'User already exists , password must contain at least one special character'
-          500:
-            description: Server error
-            content:
-              application/json:
-                schema:
-                  type: object
-                  properties:
-                    message:
-                      type: string
-                      example: 'Something went wrong'
+                    example: 'Something went wrong'
   /validate-token:
     post:
       summary: Validate a login token

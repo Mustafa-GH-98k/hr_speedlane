@@ -83,13 +83,19 @@ export const enumFieldValidator = (fieldName: string, enumType: EnumLike) =>
     invalid_type_error: 'Invalid auth provider',
   });
 
-  export const passwordStrengthValidator = (fieldName: string = 'Password') =>
-    z
-      .string()
-      .min(8, { message: `${fieldName} must be at least 8 characters long` })
-      .regex(/[A-Z]/, { message: `${fieldName} must contain at least one uppercase letter` })
-      .regex(/[a-z]/, { message: `${fieldName} must contain at least one lowercase letter` })
-      .regex(/[0-9]/, { message: `${fieldName} must contain at least one number` })
-      .regex(/[^A-Za-z0-9]/, { message: `${fieldName} must contain at least one special character` });
-  
-  
+export const passwordStrengthValidator = (fieldName: string = 'Password') =>
+  z
+    .string()
+    .min(8, { message: `${fieldName} must be at least 8 characters long` })
+    .regex(/[A-Z]/, {
+      message: `${fieldName} must contain at least one uppercase letter`,
+    })
+    .regex(/[a-z]/, {
+      message: `${fieldName} must contain at least one lowercase letter`,
+    })
+    .regex(/[0-9]/, {
+      message: `${fieldName} must contain at least one number`,
+    })
+    .regex(/[^A-Za-z0-9]/, {
+      message: `${fieldName} must contain at least one special character`,
+    });

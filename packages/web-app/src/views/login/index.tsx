@@ -89,102 +89,109 @@ const Login = () => {
           </div>
         </div>
         <div className='w-full lg:w-1/2 h-screen flex flex-col relative'>
-        <div className='flex-1 overflow-y-auto px-4 py-8 flex justify-center'>
-  <div className='flex flex-col gap-8 w-full max-w-[480px]'>
-          <div className='flex flex-col gap-8 relative lg:w-[480px]'>
-            <div className='absolute hidden lg:block -top-2 -left-16 xl:-left-20'>
-              <Icon icon='ornament' width='100' height='61' />
-            </div>
-            <div className='flex items-center justify-center lg:hidden gap-2.5 mt-6'>
-              <Icon icon='logo' width='24' height='24' />
-              <span className='text-h5 font-bold leading-h5'>HR</span>
-            </div>
-            <h1 className='text-h4 text-secondary text-center font-bold leading-h4 mt-5'>
-              Login first to your account
-            </h1>
-            <form onSubmit={handleLogin} className='flex flex-col'>
-              <Input
-                id='email'
-                type='email'
-                label='Input your registered email'
-                placeholder='john.doe@example.com'
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                rightAddon={
-                  !isEmailValid ? (
-                    <Icon icon='check' height={12} width={12} />
-                  ) : null
-                }
-                inputWrapperClassName='[&_input]:border [&_input]:border-transparent [&_input:focus]:border-blue-500'
-              />
-              <Input
-                id='password'
-                type='password'
-                label='Your password'
-                placeholder='yourPassword'
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                error={error ?? undefined}
-                inputWrapperClassName='[&_input]:border [&_input]:border-transparent [&_input:focus]:border-blue-500'
-              />
-              <Button
-                className='mt-8 text-lg leading-lg py-5 font-bold'
-                type='submit'
-                variant='secondary'
-                size='lg'
-                disabled={isEmailValid || isPasswordValid}
-              >
-                Login
-              </Button>
-              {message && <p className='mt-4 text-md font-medium'>{message}</p>}
-
-              {/* login link */}
-              <div className='mt-6 text-center text-sm text-muted-foreground'>
-              Don’t have an account?{' '}
-  <Link href='/register' className='font-medium text-primary hover:underline'>
-    Register
-  </Link>
-</div>
-            </form>
-
-            <div className='flex items-center gap-4 mt-6'>
-              <hr className='flex-grow border-t border-border' />
-              <span className='text-sm text-muted-foreground'>OR</span>
-              <hr className='flex-grow border-t border-border' />
-            </div>
-            <div className='flex flex-col gap-3 mt-6'>
-              {/* Google Button */}
-              <Button
-                variant='secondary'
-                size='lg'
-                onClick={() =>
-                  (window.location.href = `${API_URL}/auth/google`)
-                }
-              >
-                <div className='flex items-center gap-3'>
-                  <Icon icon='google' width={20} height={20} />
-                  <span>Continue with Google</span>
+          <div className='flex-1 overflow-y-auto px-4 py-8 flex justify-center'>
+            <div className='flex flex-col gap-8 w-full max-w-[480px]'>
+              <div className='flex flex-col gap-8 relative lg:w-[480px]'>
+                <div className='absolute hidden lg:block -top-2 -left-16 xl:-left-20'>
+                  <Icon icon='ornament' width='100' height='61' />
                 </div>
-              </Button>
-
-              {/* Auth0 Button */}
-              <Button
-                variant='secondary'
-                size='lg'
-                onClick={() => (window.location.href = `${API_URL}/auth/auth0`)}
-              >
-                <div className='flex items-center gap-3'>
-                  <Icon icon='auth0' width={20} height={20} />
-                  <span>Continue with Auth0</span>
+                <div className='flex items-center justify-center lg:hidden gap-2.5 mt-6'>
+                  <Icon icon='logo' width='24' height='24' />
+                  <span className='text-h5 font-bold leading-h5'>HR</span>
                 </div>
-              </Button>
+                <h1 className='text-h4 text-secondary text-center font-bold leading-h4 mt-5'>
+                  Login first to your account
+                </h1>
+                <form onSubmit={handleLogin} className='flex flex-col'>
+                  <Input
+                    id='email'
+                    type='email'
+                    label='Input your registered email'
+                    placeholder='john.doe@example.com'
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    rightAddon={
+                      !isEmailValid ? (
+                        <Icon icon='check' height={12} width={12} />
+                      ) : null
+                    }
+                    inputWrapperClassName='[&_input]:border [&_input]:border-transparent [&_input:focus]:border-blue-500'
+                  />
+                  <Input
+                    id='password'
+                    type='password'
+                    label='Your password'
+                    placeholder='yourPassword'
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    error={error ?? undefined}
+                    inputWrapperClassName='[&_input]:border [&_input]:border-transparent [&_input:focus]:border-blue-500'
+                  />
+                  <Button
+                    className='mt-8 text-lg leading-lg py-5 font-bold'
+                    type='submit'
+                    variant='secondary'
+                    size='lg'
+                    disabled={isEmailValid || isPasswordValid}
+                  >
+                    Login
+                  </Button>
+                  {message && (
+                    <p className='mt-4 text-md font-medium'>{message}</p>
+                  )}
+
+                  {/* login link */}
+                  <div className='mt-6 text-center text-sm text-muted-foreground'>
+                    Don’t have an account?{' '}
+                    <Link
+                      href='/register'
+                      className='font-medium text-primary hover:underline'
+                    >
+                      Register
+                    </Link>
+                  </div>
+                </form>
+
+                <div className='flex items-center gap-4 mt-6'>
+                  <hr className='flex-grow border-t border-border' />
+                  <span className='text-sm text-muted-foreground'>OR</span>
+                  <hr className='flex-grow border-t border-border' />
+                </div>
+                <div className='flex flex-col gap-3 mt-6'>
+                  {/* Google Button */}
+                  <Button
+                    variant='secondary'
+                    size='lg'
+                    onClick={() =>
+                      (window.location.href = `${API_URL}/auth/google`)
+                    }
+                  >
+                    <div className='flex items-center gap-3'>
+                      <Icon icon='google' width={20} height={20} />
+                      <span>Continue with Google</span>
+                    </div>
+                  </Button>
+
+                  {/* Auth0 Button */}
+                  <Button
+                    variant='secondary'
+                    size='lg'
+                    onClick={() =>
+                      (window.location.href = `${API_URL}/auth/auth0`)
+                    }
+                  >
+                    <div className='flex items-center gap-3'>
+                      <Icon icon='auth0' width={20} height={20} />
+                      <span>Continue with Auth0</span>
+                    </div>
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
-          </div>
-          </div>
-          
+
           <p className='flex items-center justify-center gap-2 p-4 text-center text-md text-muted-foreground'>
             <span className='text-[#A0AEC0]'>
               © {new Date().getFullYear()} HR . Alrights reserved.

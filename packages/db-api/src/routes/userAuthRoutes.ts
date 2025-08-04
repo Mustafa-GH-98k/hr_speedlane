@@ -30,7 +30,11 @@ router.post(
 );
 
 router.post('/login', loginWithEmail);
-router.post('/register',validateData(registerWithEmailUserSchema), registerWithEmail);
+router.post(
+  '/register',
+  validateData(registerWithEmailUserSchema),
+  registerWithEmail,
+);
 
 router.post('/validate-token', validateLoginToken);
 router.get('/refresh-token', refreshAccessToken);
