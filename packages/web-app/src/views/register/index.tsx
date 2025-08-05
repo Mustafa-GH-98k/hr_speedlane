@@ -17,8 +17,14 @@ import {
   isResponseSuccessful,
 } from '@/lib/utils';
 import { usePasswordValidation } from '@/hooks/usePasswordValidation';
+import { useRouter } from 'next/navigation';
+import { setCookie } from '@/lib/cookie-utils';
+import { useAuth } from '@/contexts/auth-context';
 
 const Register = () => {
+  const router = useRouter();
+  const { setIsLoggedIn } = useAuth();
+  
   const { passwordErrors, validatePassword, isPasswordValid } =
     usePasswordValidation();
   const [registerAttempted, setRegisterAttempted] = useState(false);
@@ -68,8 +74,12 @@ const Register = () => {
       });
 
       if (isResponseSuccessful(response)) {
-        setMessage(response.data.message);
+        setCookie('loggedIn', '1');
+        setMessage("You've registered successfully!");
         setApiError(null);
+        setIsLoggedIn(true);
+        router.push('/');
+        
       } else {
         setApiError(GENERIC_ERROR_MESSAGE);
       }
