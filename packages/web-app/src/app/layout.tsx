@@ -27,7 +27,6 @@ const RootLayout = ({ children }: Readonly<RootLayoutPropTypes>) => {
           manrope.className,
         )}
         // TODO implement dark mode toggle button
-        // data-theme='dark'
       >
         <AuthProvider>
           <ThemeProvider>
