@@ -329,9 +329,13 @@ export const registerWithEmail = async ({
 
   const refreshToken = uuidv4();
   const sessionId = uuidv4();
-  createUserSession(user.id, sessionId, refreshToken  );
+  createUserSession(user.id, sessionId, refreshToken);
 
-  const session_jwt_playload = createUserSessionJwtPayload(user.id, user.role , sessionId);
+  const session_jwt_playload = createUserSessionJwtPayload(
+    user.id,
+    user.role,
+    sessionId,
+  );
   const accessToken = jwt.sign(session_jwt_playload, process.env.JWT_SECRET!, {
     expiresIn: ACCESS_TOKEN_EXPIRATION,
   });
@@ -340,8 +344,11 @@ export const registerWithEmail = async ({
 };
 
 //TODO refactor code to use these functions
-const createUserSessionJwtPayload = (userId: number, userRole: string , sessionId : string) => {
-  
+const createUserSessionJwtPayload = (
+  userId: number,
+  userRole: string,
+  sessionId: string,
+) => {
   const session_jwt_playload = {
     sessionId,
     userId,
@@ -351,7 +358,11 @@ const createUserSessionJwtPayload = (userId: number, userRole: string , sessionI
   return session_jwt_playload;
 };
 
-const createUserSession = async (userId: number, sessionId : string, refreshToken: string) => {
+const createUserSession = async (
+  userId: number,
+  sessionId: string,
+  refreshToken: string,
+) => {
   const refreshTokenExpiresAt = getRefreshTokenExpiration();
 
   await writePrisma.userSession.create({

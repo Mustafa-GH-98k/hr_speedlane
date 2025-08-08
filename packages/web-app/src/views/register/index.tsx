@@ -24,7 +24,7 @@ import { useAuth } from '@/contexts/auth-context';
 const Register = () => {
   const router = useRouter();
   const { setIsLoggedIn } = useAuth();
-  
+
   const { passwordErrors, validatePassword, isPasswordValid } =
     usePasswordValidation();
   const [registerAttempted, setRegisterAttempted] = useState(false);
@@ -65,14 +65,18 @@ const Register = () => {
     if (!isValid) return;
 
     try {
-      const response = await axios.post(`${API_URL}/register`, {
-        email,
-        password,
-        firstName,
-        lastName,
-      } , {
-        withCredentials: true
-      });
+      const response = await axios.post(
+        `${API_URL}/register`,
+        {
+          email,
+          password,
+          firstName,
+          lastName,
+        },
+        {
+          withCredentials: true,
+        },
+      );
 
       if (isResponseSuccessful(response)) {
         setCookie('loggedIn', '1');
@@ -80,7 +84,6 @@ const Register = () => {
         setApiError(null);
         setIsLoggedIn(true);
         router.push('/');
-        
       } else {
         setApiError(GENERIC_ERROR_MESSAGE);
       }
@@ -185,7 +188,9 @@ const Register = () => {
                     Register
                   </Button>
                   {message && (
-                    <p className='mt-4 text-md font-medium text-foreground'>{message}</p>
+                    <p className='mt-4 text-md font-medium text-foreground'>
+                      {message}
+                    </p>
                   )}
 
                   {/* login link */}

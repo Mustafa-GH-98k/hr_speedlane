@@ -139,7 +139,9 @@ const Login = () => {
                     Login
                   </Button>
                   {message && (
-                    <p className='mt-4 text-md font-medium text-foreground'>{message}</p>
+                    <p className='mt-4 text-md font-medium text-foreground'>
+                      {message}
+                    </p>
                   )}
 
                   {/* login link */}

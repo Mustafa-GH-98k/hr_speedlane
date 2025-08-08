@@ -100,7 +100,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             onFocus={() => setIsActive(true)}
             onBlur={() => setIsActive(false)}
             {...props}
-            required = {required}
+            required={required}
           />
 
           {/* Right Addon */}
