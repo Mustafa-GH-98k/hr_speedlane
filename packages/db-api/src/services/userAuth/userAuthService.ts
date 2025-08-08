@@ -328,9 +328,10 @@ export const registerWithEmail = async ({
   // auth features set ups examples:  locking features that requires verification
 
   const refreshToken = uuidv4();
-  createUserSession(user.id, refreshToken);
+  const sessionId = uuidv4();
+  createUserSession(user.id, sessionId, refreshToken  );
 
-  const session_jwt_playload = createUserSessionJwtPayload(user.id, user.role);
+  const session_jwt_playload = createUserSessionJwtPayload(user.id, user.role , sessionId);
   const accessToken = jwt.sign(session_jwt_playload, process.env.JWT_SECRET!, {
     expiresIn: ACCESS_TOKEN_EXPIRATION,
   });
@@ -339,9 +340,8 @@ export const registerWithEmail = async ({
 };
 
 //TODO refactor code to use these functions
-const createUserSessionJwtPayload = (userId: number, userRole: string) => {
-  const sessionId = uuidv4();
-
+const createUserSessionJwtPayload = (userId: number, userRole: string , sessionId : string) => {
+  
   const session_jwt_playload = {
     sessionId,
     userId,
@@ -351,9 +351,8 @@ const createUserSessionJwtPayload = (userId: number, userRole: string) => {
   return session_jwt_playload;
 };
 
-const createUserSession = async (userId: number, refreshToken: string) => {
+const createUserSession = async (userId: number, sessionId : string, refreshToken: string) => {
   const refreshTokenExpiresAt = getRefreshTokenExpiration();
-  const sessionId = uuidv4();
 
   await writePrisma.userSession.create({
     data: {
