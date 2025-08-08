@@ -180,8 +180,46 @@ export const passportAuthCallback = async (req: Request, res: Response) => {
       res,
       error: err,
       message: `Internal Server Error`,
-      source: 'userAuthController.googleAuthCallback',
+      source: 'userAuthController.passportAuthCallback',
       status: 302,
+    });
+  }
+};
+
+export const registerWithEmail = async (req: Request, res: Response) => {
+  const { firstName, lastName, email, password } = req.body;
+
+  try {
+    const { accessToken, refreshToken } =
+      await userAuthService.registerWithEmail({
+        firstName,
+        lastName,
+        email,
+        password,
+      });
+
+    res.cookie('session', accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== 'development',
+      sameSite: 'strict',
+      maxAge: COOKIE_ACCESS_TOKEN_EXPIRATION,
+    });
+
+    //TODO update refresh token path
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== 'development',
+      sameSite: 'strict',
+      maxAge: COOKIE_REFRESH_TOKEN_EXPIRATION,
+    });
+
+    return handleSuccessResponse(res, { message: 'User has been registered' });
+  } catch (error) {
+    handleErrorResponse({
+      res,
+      error,
+      message: `Error logging in with email: ${email}`,
+      source: 'userAuthController.registerWithEmail',
     });
   }
 };

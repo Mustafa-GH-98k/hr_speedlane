@@ -1,6 +1,7 @@
 import type { Config } from 'tailwindcss';
 import { fontFamily } from 'tailwindcss/defaultTheme';
 
+// TODO: Configure Stylelint to catch missing or misspelled CSS variables instead of failing silently
 const config = {
   darkMode: ['class'],
   content: [

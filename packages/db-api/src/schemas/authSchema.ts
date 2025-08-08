@@ -6,6 +6,7 @@ import {
   optionalUrlFieldValidator,
   stringFieldValidator,
   optionalStringFieldValidatorWithDefault,
+  passwordStrengthValidator,
 } from './sharedSchema';
 
 export const passportUserSchema = z.object({
@@ -18,4 +19,13 @@ export const passportUserSchema = z.object({
   email: emailFieldValidator('email'),
   photo: optionalUrlFieldValidator('photo'),
   provider: enumFieldValidator('provider', AuthProvider),
+});
+
+export const registerWithEmailUserSchema = z.object({
+  body: z.object({
+    email: emailFieldValidator('email'),
+    password: passwordStrengthValidator('password'),
+    firstName: stringFieldValidator('firstName'),
+    lastName: stringFieldValidator('lastName'),
+  }),
 });

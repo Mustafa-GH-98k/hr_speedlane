@@ -12,12 +12,13 @@ import { Input as ShadcnInput } from '@/components/shadcn-ui/input';
 import { Icon } from '@/components/ui/icon';
 import { useReadOnly } from '@/contexts/read-only-context';
 import { cn } from '@/lib/utils';
+import { FormError } from './form-error';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   required?: boolean;
   variant?: 'default' | 'password';
-  error?: string;
+  error?: string | string[];
   leftAddon?: ReactNode;
   rightAddon?: ReactNode;
   labelClassName?: HTMLAttributes<HTMLLabelElement>['className'];
@@ -65,7 +66,12 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className={cn('flex flex-col gap-2.5', className)}>
         {label && (
-          <label className={cn('text-md font-medium', labelClassName)}>
+          <label
+            className={cn(
+              'text-md font-medium text-foreground',
+              labelClassName,
+            )}
+          >
             {label}{' '}
             {required && (
               <span className='text-red-500 text-md font-medium'>*</span>
@@ -94,6 +100,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             onFocus={() => setIsActive(true)}
             onBlur={() => setIsActive(false)}
             {...props}
+            required={required}
           />
 
           {/* Right Addon */}
@@ -114,12 +121,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             </button>
           )}
         </div>
-        {error && (
-          <div className='flex items-center gap-2 text-sm text-red-600'>
-            <Icon icon='alertCircle' width={18} height={18} />
-            <span className='text-sm font-regular'>{error}</span>
-          </div>
-        )}
+        {error && <FormError error={error} />}
       </div>
     );
   },

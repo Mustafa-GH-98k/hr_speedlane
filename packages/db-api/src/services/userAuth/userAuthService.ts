@@ -1,6 +1,6 @@
 import { readPrisma, writePrisma, jobsPrisma } from '@/prisma';
 import { v4 as uuidv4 } from 'uuid';
-import { JobStatus, JobType } from '@prisma/client';
+import { JobStatus, JobType, UserRole } from '@prisma/client';
 import jwt from 'jsonwebtoken';
 import {
   BadRequestError,
@@ -9,12 +9,13 @@ import {
   UnauthorizedError,
 } from '@/errorHandlers/apiErrors';
 import redis, { generateCacheKey, RedisResource } from '@/redis';
-import { ACCESS_TOKEN_EXPIRATION } from '@/constants';
+import { ACCESS_TOKEN_EXPIRATION, COMPANY_ID } from '@/constants';
 import bcrypt from 'bcrypt';
 import {
   getLoginTokenExpiration,
   getRefreshTokenExpiration,
 } from '@/utils/tokenExpiry';
+import { hashPassword } from '@/helpers';
 
 interface LoginWithEmailParams {
   email: string;
@@ -31,6 +32,13 @@ interface RefreshAccessTokenParams {
 
 interface LogoutParams {
   id: number;
+}
+
+interface RegisterParams {
+  firstName: string;
+  lastName: string;
+  password: string;
+  email: string;
 }
 
 export const generateLoginToken = async (userId: number) => {
@@ -279,4 +287,91 @@ export const logout = async ({ id }: LogoutParams) => {
   });
 
   return { message: 'Logout Successful' };
+};
+
+export const registerWithEmail = async ({
+  firstName,
+  lastName,
+  email,
+  password,
+}: RegisterParams) => {
+  // TODO recheck if location and reportsTo , worksetting ids are passable in this context
+  const existsUser = await readPrisma.user.findUnique({
+    where: { email },
+  });
+
+  if (existsUser) {
+    throw new BadRequestError('User already exists');
+  }
+
+  const user = await writePrisma.user.create({
+    data: {
+      firstName,
+      lastName,
+      email,
+      role: UserRole.ADMIN,
+      locationId: COMPANY_ID,
+    },
+  });
+
+  //encrypt password
+  const passwordHash = await hashPassword(password);
+
+  await writePrisma.userPassword.create({
+    data: {
+      userId: user.id,
+      password: passwordHash, //TODO change name to passwordHash in schema
+    },
+  });
+
+  // TODO send account verification email
+  // auth features set ups examples:  locking features that requires verification
+
+  const refreshToken = uuidv4();
+  const sessionId = uuidv4();
+  createUserSession(user.id, sessionId, refreshToken);
+
+  const session_jwt_playload = createUserSessionJwtPayload(
+    user.id,
+    user.role,
+    sessionId,
+  );
+  const accessToken = jwt.sign(session_jwt_playload, process.env.JWT_SECRET!, {
+    expiresIn: ACCESS_TOKEN_EXPIRATION,
+  });
+
+  return { accessToken, refreshToken };
+};
+
+//TODO refactor code to use these functions
+const createUserSessionJwtPayload = (
+  userId: number,
+  userRole: string,
+  sessionId: string,
+) => {
+  const session_jwt_playload = {
+    sessionId,
+    userId,
+    userRole,
+  };
+
+  return session_jwt_playload;
+};
+
+const createUserSession = async (
+  userId: number,
+  sessionId: string,
+  refreshToken: string,
+) => {
+  const refreshTokenExpiresAt = getRefreshTokenExpiration();
+
+  await writePrisma.userSession.create({
+    data: {
+      sessionId,
+      userId,
+      loginToken: null,
+      refreshToken,
+      refreshTokenExpiresAt,
+    },
+  });
 };

@@ -5,6 +5,7 @@ import {
   logout,
   refreshAccessToken,
   passportAuthCallback,
+  registerWithEmail,
 } from '@/controllers/userAuthController';
 import { UserRole } from '@prisma/client';
 import {
@@ -16,6 +17,8 @@ import {
   passportAuthCallbackMiddleware,
   validatePassportUserMiddleware as validatePassportUserMiddleware,
 } from '@/middlewares/passportMiddleware';
+import { validateData } from '@/middlewares/validateDataMiddleware';
+import { registerWithEmailUserSchema } from '@/schemas/authSchema';
 
 const router = express.Router();
 
@@ -27,6 +30,12 @@ router.post(
 );
 
 router.post('/login', loginWithEmail);
+router.post(
+  '/register',
+  validateData(registerWithEmailUserSchema),
+  registerWithEmail,
+);
+
 router.post('/validate-token', validateLoginToken);
 router.get('/refresh-token', refreshAccessToken);
 
