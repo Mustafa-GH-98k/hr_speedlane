@@ -59,7 +59,6 @@ const Register = () => {
 
     if (!registerAttempted) {
       setRegisterAttempted(true);
-      return;
     }
 
     const isValid = validatePassword(password);
@@ -71,6 +70,8 @@ const Register = () => {
         password,
         firstName,
         lastName,
+      } , {
+        withCredentials: true
       });
 
       if (isResponseSuccessful(response)) {
