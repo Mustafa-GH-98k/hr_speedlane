@@ -12,6 +12,7 @@ import { seedTodoLists } from '@/seed/todoLists';
 import { seedTodos } from '@/seed/todos';
 import { seedUsers } from '@/seed/users';
 import { seedWorkSettings } from '@/seed/workSettings';
+import { CompanyIndustry, CompanyNeed, CompanySize } from '@prisma/client';
 
 const main = async () => {
   const company = await readPrisma.company.findMany({
@@ -24,10 +25,22 @@ const main = async () => {
     return;
   }
 
-  await writePrisma.company.create({
-    data: {
+  await writePrisma.company.createMany({
+    data: [{
       name: 'AlexiHr',
+      industry: CompanyIndustry.SOFTWARE,
+      size: CompanySize.ONE_TO_TEN,
+      selectedNeed : CompanyNeed.ONLINE_TIME_TRACKING,
+      subDomain: 'alexihr',
     },
+    {
+      name : 'Test Company',
+      industry: CompanyIndustry.SOFTWARE,
+      size: CompanySize.FIVE_HUNDRED_PLUS,
+      selectedNeed : CompanyNeed.ONLINE_TIME_TRACKING,
+      subDomain: 'testcompany',
+    }]
+    
   });
 
   await seedWorkSettings();
