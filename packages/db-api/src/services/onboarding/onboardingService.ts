@@ -50,7 +50,7 @@ export const createOnboarding = async ({userId , companyName, subdomain, size, i
     }
 
     //check if subdomain already exists
-    const subdomainExists = await readPrisma.company.findUniqueOrThrow({
+    const subdomainExists = await readPrisma.company.findUnique({
         where: {
             subDomain: subdomain,
         }
