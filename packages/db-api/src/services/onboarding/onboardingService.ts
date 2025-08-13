@@ -53,79 +53,48 @@ const hasCompletedOnboarding = async (userId: number)=>
 // onboarding creates stuff
 export const createOnboarding = async ({userId , companyName, subdomain, size, industry, otherIndustry, selectedNeed , companyOwnerRole , companyOwnerRoleOther}: CreateOnboardingParams) => {
 
-    if(await hasCompletedOnboarding(userId)){
-        throw new BadRequestError('User has already completed onboarding')
-    }
-
-    //check if subdomain already exists
-    const subdomainExists = await readPrisma.company.findUnique({
-        where: {
-            subDomain: subdomain,
-        }
-    })
-
-    if(subdomainExists){
-        throw new BadRequestError('Subdomain already exists')
-    }
-
-    let company;
-
-    if(industry === CompanyIndustry.OTHER){
-        if(!otherIndustry){
-            throw new BadRequestError('otherIndustry is required when industry is OTHER')
-        } 
-
-        company = await writePrisma.company.create({
-            data: {
-                name: companyName,
-                subDomain : subdomain,
-                size : size,
-                industry : industry,
-                otherIndustry : otherIndustry,
-                selectedNeed : selectedNeed
-            }
-        })
-    }else{
-        company = await writePrisma.company.create({
-            data: {
-                name: companyName,
-                subDomain : subdomain,
-                size : size,
-                industry : industry,
-                selectedNeed : selectedNeed
-            }
-        })
-    }
+    if (await hasCompletedOnboarding(userId)) {
+        throw new BadRequestError('User has already completed onboarding');
+      }
     
-    await writePrisma.companyOwner.create({
+      if (await readPrisma.company.findUnique({ where: { subDomain: subdomain } })) {
+        throw new BadRequestError('Subdomain already exists');
+      }
+    
+      if (industry === CompanyIndustry.OTHER && !otherIndustry) {
+        throw new BadRequestError('otherIndustry is required when industry is OTHER');
+      }
+    
+      if (companyOwnerRole === CompanyRole.OTHER && !companyOwnerRoleOther) {
+        throw new BadRequestError('companyOwnerRoleOther is required when companyOwnerRole is OTHER');
+      }
+    
+      // Create company
+      const company = await writePrisma.company.create({
         data: {
-            userId : userId,
-            companyId : company.id
+          name: companyName,
+          subDomain: subdomain,
+          size,
+          industry,
+          selectedNeed,
+          ...(industry === CompanyIndustry.OTHER && { otherIndustry })
         }
-    })
-
-    if(companyOwnerRole === CompanyRole.OTHER){
-        if(!companyOwnerRoleOther){
-            throw new BadRequestError('companyOwnerRoleOther is required when companyOwnerRole is OTHER')
-        } 
-
-        await writePrisma.companyOwnerRole.create({
-            data: {
-                userId : userId,
-                companyId : company.id,
-                role : CompanyRole.OTHER,
-                otherRole : companyOwnerRoleOther
-            }
-        })
-    }else{
-        await writePrisma.companyOwnerRole.create({
-            data: {
-                userId : userId,
-                companyId : company.id,
-                role : companyOwnerRole
-            }
-        })
-    }
-
-    return {message : "Onboarding successful"};
+      });
+    
+      // Create company owner
+      await writePrisma.companyOwner.create({
+        data: { userId, companyId: company.id }
+      });
+    
+      // Create company owner role
+      await writePrisma.companyOwnerRole.create({
+        data: {
+          userId,
+          companyId: company.id,
+          role: companyOwnerRole,
+          ...(companyOwnerRole === CompanyRole.OTHER && { otherRole: companyOwnerRoleOther })
+        }
+      });
+    
+      return { message: "Onboarding successful" };
 }
