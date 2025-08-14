@@ -25,6 +25,7 @@ import Gear from './gear.svg';
 import Global from './global.svg';
 import Google from './google-logo.svg';
 import GreenLogo from './green-logo.svg';
+import InfoCircle from './info-circle.svg';
 import Instagram from './instagram.svg';
 import LightRibbon from './light-ribbon.svg';
 import LinkedIn from './linkedin.svg';
@@ -98,6 +99,7 @@ const icons = {
   wallet: Wallet,
   google: Google,
   auth0: Auth0,
+  infoCircle: InfoCircle
 };
 
 export type IconName = keyof typeof icons;
