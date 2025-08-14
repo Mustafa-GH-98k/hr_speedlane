@@ -11,6 +11,7 @@ import { API_URL } from '@/lib/constants';
 import { clearCookie } from '@/lib/cookie-utils';
 import useStore from '@/lib/store';
 import { isResponseSuccessful } from '@/lib/utils';
+import { clearLocalStorage } from '@/lib/localstorage-helpers';
 
 const Home = () => {
   const router = useRouter();
@@ -27,6 +28,7 @@ const Home = () => {
     );
 
     if (isResponseSuccessful(response)) {
+      clearLocalStorage('onboardingFormData')
       clearCookie('email');
       clearCookie('loggedIn');
       setIsLoggedIn(false);
