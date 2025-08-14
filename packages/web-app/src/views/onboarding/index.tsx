@@ -10,6 +10,8 @@ import { GENERIC_ERROR_MESSAGE, getErrorMessage, isResponseSuccessful } from '@/
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
+import { OnboardingStepLayout } from './OnboardingStepLayout';
+import { Icon } from '@/components/ui/icon';
 
 enum CompanySize {
   ONE_TO_TEN = 'ONE_TO_TEN',
@@ -68,11 +70,11 @@ const industryOptions = [
 ];
 
 const needOptions = [
-    { value: CompanyNeed.ONBOARDING_NEW_EMPLOYEES, label: 'Onboarding New Employees' },
-    { value: CompanyNeed.ONLINE_TIME_TRACKING, label: 'Online Time Tracking' },
-    { value: CompanyNeed.PAYROLL_MANAGEMENT, label: 'Payroll Management' },
-    { value: CompanyNeed.PERFORMANCE_REVIEW, label: 'Performance Review' },
-    { value: CompanyNeed.REPORTING_ANALYTICS, label: 'Reporting & Analytics' },
+  { value: CompanyNeed.ONBOARDING_NEW_EMPLOYEES, label: 'Onboarding New Employees', description: 'Streamline employee onboarding process' },
+  { value: CompanyNeed.ONLINE_TIME_TRACKING, label: 'Online Time Tracking', description: 'Monitor and track employee hours' },
+  { value: CompanyNeed.PAYROLL_MANAGEMENT, label: 'Payroll Management', description: 'Automate and manage payroll processes' },
+  { value: CompanyNeed.PERFORMANCE_REVIEW, label: 'Performance Review', description: 'Evaluate and improve employee performance' },
+  { value: CompanyNeed.REPORTING_ANALYTICS, label: 'Reporting & Analytics', description: 'Gain insights through data analysis' },
 ];
 
 const roleOptions = [
@@ -122,28 +124,40 @@ const Onboarding = () => {
     };
   });
 
-
+  const [currentStep, setCurrentStep] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isFormValid, setIsFormValid] = useState(false);
   const [message, setMessage] = useState('');
-
+  const [isStepValid, setIsStepValid] = useState(false);
 
   // form validation 
   useEffect(() => {
     setLocalStorage(ONBOARDING_STORAGE_KEY, JSON.stringify(formData));
 
+    let isValid = false;
     const { companyName, subdomain, size, industry, selectedNeed, companyOwnerRole, otherIndustry, companyOwnerRoleOther } = formData;
     
-    const isIndustryValid = industry === CompanyIndustry.OTHER ? !!otherIndustry : !!industry;
-    const isRoleValid = companyOwnerRole === CompanyRole.OTHER ? !!companyOwnerRoleOther : !!companyOwnerRole;
-
-    if (companyName && subdomain && size && selectedNeed && isIndustryValid && isRoleValid) {
-      setIsFormValid(true);
-    } else {
-      setIsFormValid(false);
+    
+    switch (currentStep) {
+      case 1:
+        isValid = !!formData.companyName && !!formData.subdomain && !!formData.size;
+        break;
+      case 2:
+        const isIndustryValid = formData.industry === 'OTHER' ? !!formData.otherIndustry : !!formData.industry;
+        isValid = isIndustryValid;
+        break;
+      case 3:
+        const isRoleValid = formData.companyOwnerRole === 'OTHER' ? !!formData.companyOwnerRoleOther : !!formData.companyOwnerRole;
+        isValid = isRoleValid;
+        break;
+      case 4:
+        isValid = !!formData.selectedNeed;
+        break;
+      default:
+        isValid = false;
     }
-  }, [formData]);
+    setIsStepValid(isValid);
+  }, [formData , currentStep]);
 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -155,9 +169,21 @@ const Onboarding = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleNext = () => {
+    if (isStepValid && currentStep < 4) {
+      setCurrentStep((prev) => prev + 1);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep((prev) => prev - 1);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isFormValid) return;
+    if (!isStepValid) return;
 
     setIsSubmitting(true);
 
@@ -189,137 +215,190 @@ const Onboarding = () => {
     }
   };
 
+
+  const stepData = [
+    {
+      step: 1,
+      title: 'We need some of your Company Information',
+      description: 'This data is needed so that we can easily provide solutions according to your company’s capacity.',
+    },
+    {
+      step: 2,
+      title: 'We can now create a workspace for your team.',
+      description: 'This data is needed so that we can easily provide solutions according to your company’s capacity.',
+    },
+    {
+      step: 3,
+      title: 'What is your role in your company?',
+      description: 'This data is needed so that we can easily provide solutions according to your company’s capacity.',
+    },
+    {
+      step: 4,
+      title: 'What will you mainly use Grove HR for?',
+      description: 'This data is needed so that we can easily provide solutions according to your company’s capacity.',
+    },
+  ];
+
+  const currentStepData = stepData.find(d => d.step === currentStep)!;
+
   return (
-    <div className='flex min-h-screen w-full items-center justify-center bg-background p-8'>
-      <div className='w-full max-w-2xl'>
-        <div className='mb-8 text-center'>
-            <h1 className='text-h3 font-bold text-secondary'>Welcome! Let's get you set up.</h1>
-            <p className='mt-2 text-lg text-muted-foreground'>Tell us a bit about your company.</p>
-        </div>
+    <OnboardingStepLayout
+      step={currentStep}
+      title={currentStepData.title}
+      description={currentStepData.description}
+      domainName={formData.subdomain ? `${formData.subdomain}.hrline.com` : undefined}
+    >
+      <form onSubmit={handleSubmit}>
+        {/* Conditional Rendering of Step Content */}
+        {currentStep === 1 && (
+          <div className='flex flex-col gap-6'>
 
-        <form onSubmit={handleSubmit} className='flex flex-col gap-6'>
-          {/* Company Name */}
-          <Input
-            id='companyName'
-            name='companyName'
-            label='Company Name'
-            placeholder='Your Company Inc.'
-            value={formData.companyName}
-            onChange={handleChange}
-            required
-          />
-
-          {/* Subdomain */}
-          <Input
-            id='subdomain'
-            name='subdomain'
-            label='Subdomain'
-            placeholder='your-company'
-            value={formData.subdomain}
-            onChange={handleChange}
-            required
-            rightAddon={<span className='text-md font-medium text-muted-foreground pr-2'>.hr.app</span>}
-          />
-
-          {/* Company Size */}
-          <div >
-            <label className='mb-2.5 block text-md font-medium text-foreground'>
-              Company Size <span className='text-red-500'>*</span>
-            </label>
-            <RadioSelect
-              options={sizeOptions}
-              selectedOption={formData.size}
-              onChange={handleRadioChange('size')}
-              className='flex-wrap [&>*]:w-auto [&>*]:shrink-0'
+            <h2 className='text-h5 font-bold leading-h5'>Type the name of your company</h2>
+            <Input
+              label="Company Name"
+              name="companyName"
+              value={formData.companyName}
+              onChange={handleChange}
+              required
             />
+
+            <div className='flex items-end gap-2'>
+                <Input
+                className='flex-1' 
+                label="Company Domain Name"
+                name="subdomain"
+                value={formData.subdomain}
+                onChange={handleChange}
+                required
+                />
+                <div className='px-4 py-2.5 h-[50px] border border-greyscale-700 rounded-lg bg-secondary-foreground'>
+                    <span className='text-md font-medium text-primary'>.hrline.com</span>
+                </div>
+                
+            </div>
+            <div className='flex items-center gap-2 mt-2 text-sm text-muted-foreground'>
+        <Icon icon='infoCircle' width={16} height={16} />
+        <span>We will create a unique URL for you to login to your dashboard</span>
+    </div>
+
+            <div className='flex flex-col gap-6 mt-3'>
+
+              <h2 className='text-h5 font-bold leading-h5'>What is the size of your company</h2>
+              <RadioSelect
+                options={sizeOptions}
+                selectedOption={formData.size}
+                onChange={handleRadioChange('size')}
+                className='flex-wrap [&>*]:w-auto [&>*]:shrink-0'
+              />
+            </div>
           </div>
+        )}
+
+        {currentStep === 2 && (
           
-          {/* Industry */}
-          <div>
-            <label className='mb-2.5 block text-md font-medium text-foreground'>
-              Industry <span className='text-red-500'>*</span>
-            </label>
+          <div className='flex flex-col gap-6'>
+            <h2 className='text-h5 font-bold leading-h5'>What is your industry?</h2>
             <RadioSelect
               options={industryOptions}
               selectedOption={formData.industry}
               onChange={handleRadioChange('industry')}
-              className='flex-wrap [&>*]:w-auto [&>*]:shrink-0'/>
-          </div>
-
-          {/* Other Industry Input */}
-          {formData.industry === CompanyIndustry.OTHER && (
-            <Input
-              id='otherIndustry'
-              name='otherIndustry'
-              label='Please specify your industry'
-              placeholder='e.g., Education'
-              value={formData.otherIndustry}
-              onChange={handleChange}
-              required
+              className='grid grid-cols-1 md:grid-cols-2 gap-4'
             />
-          )}
-
-          {/* Main Need */}
-          <div>
-            <label className='mb-2.5 block text-md font-medium text-foreground'>
-              What do you need help with the most? <span className='text-red-500'>*</span>
-            </label>
-            <RadioSelect
-              options={needOptions}
-              selectedOption={formData.selectedNeed}
-              onChange={handleRadioChange('selectedNeed')}
-              className='flex-wrap'
-            />
+             {formData.industry === 'OTHER' && (
+                <Input
+                label='Please specify your industry'
+                name='otherIndustry'
+                value={formData.otherIndustry}
+                onChange={handleChange}
+                required
+                />
+            )}
           </div>
-          
-          {/* Owner Role */}
-          <div>
-            <label className='mb-2.5 block text-md font-medium text-foreground'>
-              What is your role? <span className='text-red-500'>*</span>
-            </label>
-            <RadioSelect
-              options={roleOptions}
-              selectedOption={formData.companyOwnerRole}
-              onChange={handleRadioChange('companyOwnerRole')}
-              className='flex-wrap [&>*]:w-auto [&>*]:shrink-0'/>
+        )}
 
-            
-          </div>
+        {currentStep === 3 && (
+            <div className='flex flex-col gap-6'>
+                <h2 className='text-h5 font-bold leading-h5'>Choose your company role</h2>
+                <RadioSelect
+                    options={roleOptions}
+                    selectedOption={formData.companyOwnerRole}
+                    onChange={handleRadioChange('companyOwnerRole')}
+                    className='grid grid-cols-1 md:grid-cols-2 gap-4'
+                />
+                {formData.companyOwnerRole === 'OTHER' && (
+                    <Input
+                    label='Input Your Role'
+                    name='companyOwnerRoleOther'
+                    value={formData.companyOwnerRoleOther}
+                    onChange={handleChange}
+                    required
+                    />
+                )}
+            </div>
+        )}
 
-          {/* Other Role  */}
-          {formData.companyOwnerRole === CompanyRole.OTHER && (
-            <Input
-              id='companyOwnerRoleOther'
-              name='companyOwnerRoleOther'
-              label='Please specify your role'
-              placeholder='e.g., Project Manager'
-              value={formData.companyOwnerRoleOther}
-              onChange={handleChange}
-              required
-            />
-          )}
+        {currentStep === 4 && (
+            <div className='flex flex-col gap-6'>
+                <h2 className='text-h5 font-bold leading-h5'>Choose according to your needs</h2>
+                <RadioSelect
+                    options={needOptions}
+                    selectedOption={formData.selectedNeed}
+                    onChange={handleRadioChange('selectedNeed')}
+                    className='flex-col'
+                />
+            </div>
+        )}
 
-          {/* Submission */}
-          <div className='mt-4'>
+        {/* Navigation Buttons */}
+        <div className='mt-8 flex items-center gap-4'>
+          {currentStep > 1 && (
             <Button
-              type='submit'
-              variant='secondary'
-              size='lg'
-              className='w-full py-5 text-lg font-bold'
-              disabled={!isFormValid || isSubmitting}
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={handleBack}
+              className='w-full'
             >
-              {isSubmitting ? 'Setting up...' : 'Complete Setup'}
+              Go Back
             </Button>
-            {message && (
-                    <p className='mt-4 text-md font-medium text-foreground'>
-                      {message}
-                    </p>
-                  )}
-            {error && <FormError error={error} />}
+          )}
+          {currentStep < 4 && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              onClick={handleNext}
+              disabled={!isStepValid}
+              className='w-full'
+            >
+              Continue
+            </Button>
+          )}
+          {currentStep === 4 && (
+             <Button
+                type="submit"
+                variant="secondary"
+                size="lg"
+                disabled={!isStepValid || isSubmitting}
+                className='w-full'
+              >
+                {isSubmitting ? 'Setting up...' : 'Sumbit'}
+              </Button>
+          )}
+        </div>
+        {error && (
+          <div className='mt-4'>
+            <FormError error={error} />
           </div>
-        </form>
-      </div>
-    </div>
+        )}
+        
+        {message && (
+          <p className='mt-4 text-md font-medium text-foreground'>
+            {message}
+          </p>
+        )}
+      </form>
+    </OnboardingStepLayout>
   );
 };
 export default Onboarding;
