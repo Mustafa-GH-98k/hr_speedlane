@@ -12,84 +12,15 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { OnboardingStepLayout } from './components/onboarding-step-layout';
 import { Icon } from '@/components/ui/icon';
-
-enum CompanySize {
-  ONE_TO_TEN = 'ONE_TO_TEN',
-  ELEVEN_TO_FIFTY = 'ELEVEN_TO_FIFTY',
-  FIFTY_ONE_TO_TWO_HUNDRED = 'FIFTY_ONE_TO_TWO_HUNDRED',
-  TWO_HUNDRED_ONE_TO_FIVE_HUNDRED = 'TWO_HUNDRED_ONE_TO_FIVE_HUNDRED',
-  FIVE_HUNDRED_PLUS = 'FIVE_HUNDRED_PLUS',
-}
-
-enum CompanyIndustry {
-  CRYPTO = 'CRYPTO',
-  ECOMMERCE = 'ECOMMERCE',
-  SOFTWARE = 'SOFTWARE',
-  OUTSOURCING = 'OUTSOURCING',
-  HEALTH_TECH = 'HEALTH_TECH',
-  FINTECH = 'FINTECH',
-  OTHER = 'OTHER',
-}
-
-enum CompanyNeed {
-  ONBOARDING_NEW_EMPLOYEES = 'ONBOARDING_NEW_EMPLOYEES',
-  ONLINE_TIME_TRACKING = 'ONLINE_TIME_TRACKING',
-  PAYROLL_MANAGEMENT = 'PAYROLL_MANAGEMENT',
-  PERFORMANCE_REVIEW = 'PERFORMANCE_REVIEW',
-  REPORTING_ANALYTICS = 'REPORTING_ANALYTICS',
-}
-
-enum CompanyRole {
-  CEO_OWNER_FOUNDER = 'CEO_OWNER_FOUNDER',
-  HR_MANAGER = 'HR_MANAGER',
-  HR_STAFF = 'HR_STAFF',
-  IT_TECH_MANAGER = 'IT_TECH_MANAGER',
-  IT_TECH_STAFF = 'IT_TECH_STAFF',
-  OTHER = 'OTHER',
-}
+import Step1 from './components/step1';
+import Step2 from './components/step2';
+import Step3 from './components/step3';
+import Step4 from './components/step4';
+import { cleanOnboardingPayload, validateStep } from './utils';
+import { CompanySize, CompanyIndustry, CompanyNeed, CompanyRole, ONBOARDING_STORAGE_KEY, stepData } from './constants';
 
 
-// radio options
-
-const sizeOptions = [
-  { value: CompanySize.ONE_TO_TEN, label: '1-10' },
-  { value: CompanySize.ELEVEN_TO_FIFTY, label: '11-50' },
-  { value: CompanySize.FIFTY_ONE_TO_TWO_HUNDRED, label: '51-200' },
-  { value: CompanySize.TWO_HUNDRED_ONE_TO_FIVE_HUNDRED, label: '201-500' },
-  { value: CompanySize.FIVE_HUNDRED_PLUS, label: '500+' },
-];
-
-const industryOptions = [
-  { value: CompanyIndustry.CRYPTO, label: 'Crypto' },
-  { value: CompanyIndustry.ECOMMERCE, label: 'eCommerce' },
-  { value: CompanyIndustry.SOFTWARE, label: 'Software' },
-  { value: CompanyIndustry.OUTSOURCING, label: 'Outsourcing' },
-  { value: CompanyIndustry.HEALTH_TECH, label: 'Health Tech' },
-  { value: CompanyIndustry.FINTECH, label: 'Fintech' },
-  { value: CompanyIndustry.OTHER, label: 'Other' },
-];
-
-const needOptions = [
-  { value: CompanyNeed.ONBOARDING_NEW_EMPLOYEES, label: 'Onboarding New Employees', description: 'Streamline employee onboarding process' },
-  { value: CompanyNeed.ONLINE_TIME_TRACKING, label: 'Online Time Tracking', description: 'Monitor and track employee hours' },
-  { value: CompanyNeed.PAYROLL_MANAGEMENT, label: 'Payroll Management', description: 'Automate and manage payroll processes' },
-  { value: CompanyNeed.PERFORMANCE_REVIEW, label: 'Performance Review', description: 'Evaluate and improve employee performance' },
-  { value: CompanyNeed.REPORTING_ANALYTICS, label: 'Reporting & Analytics', description: 'Gain insights through data analysis' },
-];
-
-const roleOptions = [
-  { value: CompanyRole.CEO_OWNER_FOUNDER, label: 'CEO / Owner / Founder' },
-  { value: CompanyRole.HR_MANAGER, label: 'HR Manager' },
-  { value: CompanyRole.HR_STAFF, label: 'HR Staff' },
-  { value: CompanyRole.IT_TECH_MANAGER, label: 'IT / Tech Manager' },
-  { value: CompanyRole.IT_TECH_STAFF, label: 'IT / Tech Staff' },
-  { value: CompanyRole.OTHER, label: 'Other' },
-];
-
-const ONBOARDING_STORAGE_KEY = 'onboardingFormData'; //local storage
-
-
-interface OnboardingFormData {
+export interface OnboardingFormData {
   companyName: string;
   subdomain: string;
   size: CompanySize | '';
@@ -99,9 +30,12 @@ interface OnboardingFormData {
   companyOwnerRole: CompanyRole | '';
   companyOwnerRoleOther: string;
 }
+
 const Onboarding = () => {
   const router = useRouter();
+  
 
+  //NOTE: i don't think there's a need of making this a hook
   // Lazy loading
   const [formData, setFormData] = useState<OnboardingFormData>(() => {
     try {
@@ -125,38 +59,19 @@ const Onboarding = () => {
   });
 
   const [currentStep, setCurrentStep] = useState(1);
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [message, setMessage] = useState('');
   const [isStepValid, setIsStepValid] = useState(false);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
+
+  const currentStepData = stepData.find(d => d.step === currentStep)!;
 
   // form validation 
   useEffect(() => {
-    setLocalStorage(ONBOARDING_STORAGE_KEY, JSON.stringify(formData));
-
-    let isValid = false;
-    const { companyName, subdomain, size, industry, selectedNeed, companyOwnerRole, otherIndustry, companyOwnerRoleOther } = formData;
-    
-    
-    switch (currentStep) {
-      case 1:
-        isValid = !!formData.companyName && !!formData.subdomain && !!formData.size;
-        break;
-      case 2:
-        const isIndustryValid = formData.industry === 'OTHER' ? !!formData.otherIndustry : !!formData.industry;
-        isValid = isIndustryValid;
-        break;
-      case 3:
-        const isRoleValid = formData.companyOwnerRole === 'OTHER' ? !!formData.companyOwnerRoleOther : !!formData.companyOwnerRole;
-        isValid = isRoleValid;
-        break;
-      case 4:
-        isValid = !!formData.selectedNeed;
-        break;
-      default:
-        isValid = false;
-    }
-    setIsStepValid(isValid);
+    setLocalStorage(ONBOARDING_STORAGE_KEY, JSON.stringify(formData));    
+    setIsStepValid(validateStep(formData, currentStep));
   }, [formData , currentStep]);
 
 
@@ -188,13 +103,7 @@ const Onboarding = () => {
     setIsSubmitting(true);
 
     //clean payload
-    const payload: Partial<OnboardingFormData> = { ...formData };
-    if (payload.industry !== CompanyIndustry.OTHER) {
-      delete payload.otherIndustry;
-    }
-    if (payload.companyOwnerRole !== CompanyRole.OTHER) {
-      delete payload.companyOwnerRoleOther;
-    }
+    const payload = cleanOnboardingPayload(formData);
 
     try {
       const response = await axios.post(`${API_URL}/onboarding`, payload, {withCredentials: true});
@@ -215,32 +124,6 @@ const Onboarding = () => {
     }
   };
 
-
-  const stepData = [
-    {
-      step: 1,
-      title: 'We need some of your Company Information',
-      description: 'This data is needed so that we can easily provide solutions according to your company’s capacity.',
-    },
-    {
-      step: 2,
-      title: 'We can now create a workspace for your team.',
-      description: 'This data is needed so that we can easily provide solutions according to your company’s capacity.',
-    },
-    {
-      step: 3,
-      title: 'What is your role in your company?',
-      description: 'This data is needed so that we can easily provide solutions according to your company’s capacity.',
-    },
-    {
-      step: 4,
-      title: 'What will you mainly use Grove HR for?',
-      description: 'This data is needed so that we can easily provide solutions according to your company’s capacity.',
-    },
-  ];
-
-  const currentStepData = stepData.find(d => d.step === currentStep)!;
-
   return (
     <OnboardingStepLayout
       step={currentStep}
@@ -251,102 +134,19 @@ const Onboarding = () => {
       <form onSubmit={handleSubmit}>
         {/* Conditional Rendering of Step Content */}
         {currentStep === 1 && (
-          <div className='flex flex-col gap-6'>
-
-            <h2 className='text-h5 font-bold leading-h5'>Type the name of your company</h2>
-            <Input
-              label="Company Name"
-              name="companyName"
-              value={formData.companyName}
-              onChange={handleChange}
-              required
-            />
-
-            <div className='flex items-end gap-2'>
-                <Input
-                className='flex-1' 
-                label="Company Domain Name"
-                name="subdomain"
-                value={formData.subdomain}
-                onChange={handleChange}
-                required
-                />
-                <div className='px-4 py-2.5 h-[50px] border border-greyscale-700 rounded-lg bg-secondary-foreground'>
-                    <span className='text-md font-medium text-primary'>.hrline.com</span>
-                </div>
-                
-            </div>
-            <div className='flex items-center gap-2 mt-2 text-sm text-muted-foreground'>
-        <Icon icon='infoCircle' width={16} height={16} />
-        <span>We will create a unique URL for you to login to your dashboard</span>
-    </div>
-
-            <div className='flex flex-col gap-6 mt-3'>
-
-              <h2 className='text-h5 font-bold leading-h5'>What is the size of your company</h2>
-              <RadioSelect
-                options={sizeOptions}
-                selectedOption={formData.size}
-                onChange={handleRadioChange('size')}
-                className='flex-wrap [&>*]:w-auto [&>*]:shrink-0'
-              />
-            </div>
-          </div>
+          Step1({ formData, handleChange, handleRadioChange })
         )}
 
         {currentStep === 2 && (
-          
-          <div className='flex flex-col gap-6'>
-            <h2 className='text-h5 font-bold leading-h5'>What is your industry?</h2>
-            <RadioSelect
-              options={industryOptions}
-              selectedOption={formData.industry}
-              onChange={handleRadioChange('industry')}
-              className='grid grid-cols-1 md:grid-cols-2 gap-4'
-            />
-             {formData.industry === 'OTHER' && (
-                <Input
-                label='Please specify your industry'
-                name='otherIndustry'
-                value={formData.otherIndustry}
-                onChange={handleChange}
-                required
-                />
-            )}
-          </div>
+          Step2({ formData, handleChange, handleRadioChange })
         )}
 
         {currentStep === 3 && (
-            <div className='flex flex-col gap-6'>
-                <h2 className='text-h5 font-bold leading-h5'>Choose your company role</h2>
-                <RadioSelect
-                    options={roleOptions}
-                    selectedOption={formData.companyOwnerRole}
-                    onChange={handleRadioChange('companyOwnerRole')}
-                    className='grid grid-cols-1 md:grid-cols-2 gap-4'
-                />
-                {formData.companyOwnerRole === 'OTHER' && (
-                    <Input
-                    label='Input Your Role'
-                    name='companyOwnerRoleOther'
-                    value={formData.companyOwnerRoleOther}
-                    onChange={handleChange}
-                    required
-                    />
-                )}
-            </div>
+           Step3({ formData, handleChange, handleRadioChange })
         )}
 
         {currentStep === 4 && (
-            <div className='flex flex-col gap-6'>
-                <h2 className='text-h5 font-bold leading-h5'>Choose according to your needs</h2>
-                <RadioSelect
-                    options={needOptions}
-                    selectedOption={formData.selectedNeed}
-                    onChange={handleRadioChange('selectedNeed')}
-                    className='flex-col'
-                />
-            </div>
+           Step4({ formData, handleRadioChange })
         )}
 
         {/* Navigation Buttons */}
@@ -386,6 +186,7 @@ const Onboarding = () => {
               </Button>
           )}
         </div>
+
         {error && (
           <div className='mt-4'>
             <FormError error={error} />
@@ -397,7 +198,9 @@ const Onboarding = () => {
             {message}
           </p>
         )}
+
       </form>
+      
     </OnboardingStepLayout>
   );
 };
