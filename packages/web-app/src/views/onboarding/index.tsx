@@ -203,7 +203,7 @@ const Onboarding = () => {
         clearLocalStorage(ONBOARDING_STORAGE_KEY);
         setError(null);
         setMessage("You've onboarded successfully!");
-        router.push('/'); //TODO add a query param toast after push
+        router.push('/?toast=onboarding_success');
 
       } else {
         setError(GENERIC_ERROR_MESSAGE);
