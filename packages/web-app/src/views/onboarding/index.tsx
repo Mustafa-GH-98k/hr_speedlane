@@ -10,7 +10,7 @@ import { GENERIC_ERROR_MESSAGE, getErrorMessage, isResponseSuccessful } from '@/
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { OnboardingStepLayout } from './OnboardingStepLayout';
+import { OnboardingStepLayout } from './components/onboarding-step-layout';
 import { Icon } from '@/components/ui/icon';
 
 enum CompanySize {
