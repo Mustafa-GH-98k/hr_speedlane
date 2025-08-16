@@ -1,6 +1,7 @@
 import Admin from './admin.svg';
 import AlertCircle from './alert-circle.svg';
 import ArrowRightCircle from './arrow-right-circle.svg';
+import Auth0 from './auth0-logo.svg';
 import Avatar from './avatar.svg';
 import Bell from './bell.svg';
 import Calendar from './calendar.svg';
@@ -22,6 +23,7 @@ import EyeOff from './eye-off.svg';
 import Facebook from './facebook.svg';
 import Gear from './gear.svg';
 import Global from './global.svg';
+import Google from './google-logo.svg';
 import GreenLogo from './green-logo.svg';
 import Instagram from './instagram.svg';
 import LightRibbon from './light-ribbon.svg';
@@ -45,8 +47,6 @@ import Talent from './talent.svg';
 import TouchId from './touchid.svg';
 import Users from './users.svg';
 import Wallet from './wallet.svg';
-import Google from './google-logo.svg';
-import Auth0 from './auth0-logo.svg';
 
 const icons = {
   admin: Admin,
