@@ -4,7 +4,12 @@ import {
   optionalStringFieldValidator,
   enumFieldValidator,
 } from '@/schemas/sharedSchema';
-import { CompanyIndustry, CompanyNeed, CompanyRole, CompanySize } from '@prisma/client';
+import {
+  CompanyIndustry,
+  CompanyNeed,
+  CompanyRole,
+  CompanySize,
+} from '@prisma/client';
 
 export const createOnboardingSchema = z.object({
   body: z.object({
@@ -15,6 +20,8 @@ export const createOnboardingSchema = z.object({
     otherIndustry: optionalStringFieldValidator('otherIndustry'),
     selectedNeed: enumFieldValidator('selectedNeed', CompanyNeed),
     companyOwnerRole: enumFieldValidator('companyOwnerRole', CompanyRole),
-    companyOwnerRoleOther: optionalStringFieldValidator('companyOwnerRoleOther'),
+    companyOwnerRoleOther: optionalStringFieldValidator(
+      'companyOwnerRoleOther',
+    ),
   }),
 });

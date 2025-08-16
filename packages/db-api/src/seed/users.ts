@@ -72,7 +72,7 @@ const users = [
     reportsToId: null,
     workSettingId: null,
     role: UserRole.ADMIN,
-  }
+  },
 ];
 
 const usersDepartments = [
@@ -137,28 +137,28 @@ const usersUserPasswords = users.map((user, index) => ({
 
 const usersCompanyOwners = [
   {
-    userId : 94 , 
-    companyId : 1
+    userId: 94,
+    companyId: 1,
   },
   {
-    userId : 91 , 
-    companyId : 2
-  }
-]
+    userId: 91,
+    companyId: 2,
+  },
+];
 
 const usersCompanyOwnerRoles = [
   {
-    userId : 94 , 
-    companyId : 1,
-    role : CompanyRole.OTHER ,
-    otherRole : 'Senior Developer'
+    userId: 94,
+    companyId: 1,
+    role: CompanyRole.OTHER,
+    otherRole: 'Senior Developer',
   },
   {
-    userId : 91 , 
-    companyId : 2,
-    role : CompanyRole.CEO_OWNER_FOUNDER ,
-  }
-]
+    userId: 91,
+    companyId: 2,
+    role: CompanyRole.CEO_OWNER_FOUNDER,
+  },
+];
 
 export const seedUsers = async () => {
   await writePrisma.$transaction(async (prisma: Prisma.TransactionClient) => {
@@ -217,12 +217,12 @@ const seedUserRelations = async () => {
         ...userCompanyOwner,
       },
     });
-  })
+  });
   usersCompanyOwnerRoles.forEach(async (userCompanyOwnerRole) => {
     await writePrisma.companyOwnerRole.create({
       data: {
         ...userCompanyOwnerRole,
       },
     });
-  })
+  });
 };

@@ -1,5 +1,6 @@
-import { StepIndicator } from '@/components/step-indicator';
 import type { Meta, StoryObj } from '@storybook/react';
+
+import { StepIndicator } from '@/components/step-indicator';
 
 const meta = {
   title: 'components/ui/StepIndicator',

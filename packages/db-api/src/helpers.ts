@@ -109,34 +109,33 @@ export const hashPassword = async (password: string) =>
 export const comparePassword = async (password: string, hash: string) =>
   await bcrypt.compare(password, hash);
 
+export const hasCompletedOnboarding = async (userId: number) => {
+  const user = await readPrisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+    include: {
+      companyOwner: true,
+      companyOwnerRole: true,
+    },
+  });
 
-export const hasCompletedOnboarding = async (userId: number)=>
-  {   
-      const user = await readPrisma.user.findUnique({
-          where: {
-              id: userId,
-          } , include: {
-              companyOwner: true,
-              companyOwnerRole: true
-          }
-      },)
-  
-      //is user admin ?
-      if(!user || user?.role !== UserRole.ADMIN){
-          return null; // return null for none admins
-      }
-  
-      //NOTE : separate checks for the two below as if one exists but the other don't --> some error has happened
-  
-      // is there a company for this user? 
-      if(!!user?.companyOwner && user?.companyOwner.userId == userId){
-         return true 
-      }
-  
-      // is there a company role for this user?
-      if(!!user?.companyOwnerRole && user?.companyOwnerRole.userId == userId){
-          return true 
-      }
-  
-      return false
+  //is user admin ?
+  if (!user || user?.role !== UserRole.ADMIN) {
+    return null; // return null for none admins
   }
+
+  //NOTE : separate checks for the two below as if one exists but the other don't --> some error has happened
+
+  // is there a company for this user?
+  if (!!user?.companyOwner && user?.companyOwner.userId == userId) {
+    return true;
+  }
+
+  // is there a company role for this user?
+  if (!!user?.companyOwnerRole && user?.companyOwnerRole.userId == userId) {
+    return true;
+  }
+
+  return false;
+};

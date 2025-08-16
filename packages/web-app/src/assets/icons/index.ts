@@ -99,7 +99,7 @@ const icons = {
   wallet: Wallet,
   google: Google,
   auth0: Auth0,
-  infoCircle: InfoCircle
+  infoCircle: InfoCircle,
 };
 
 export type IconName = keyof typeof icons;

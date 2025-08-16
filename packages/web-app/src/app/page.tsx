@@ -9,9 +9,9 @@ import LogoutButton from '@/components/shared/logout-button';
 import { useAuth } from '@/contexts/auth-context';
 import { API_URL } from '@/lib/constants';
 import { clearCookie } from '@/lib/cookie-utils';
+import { clearLocalStorage } from '@/lib/localstorage-helpers';
 import useStore from '@/lib/store';
 import { isResponseSuccessful } from '@/lib/utils';
-import { clearLocalStorage } from '@/lib/localstorage-helpers';
 
 const Home = () => {
   const router = useRouter();
@@ -28,7 +28,7 @@ const Home = () => {
     );
 
     if (isResponseSuccessful(response)) {
-      clearLocalStorage('onboardingFormData')
+      clearLocalStorage('onboardingFormData');
       clearCookie('email');
       clearCookie('loggedIn');
       setIsLoggedIn(false);

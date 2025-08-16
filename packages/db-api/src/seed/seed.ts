@@ -26,21 +26,22 @@ const main = async () => {
   }
 
   await writePrisma.company.createMany({
-    data: [{
-      name: 'AlexiHr',
-      industry: CompanyIndustry.SOFTWARE,
-      size: CompanySize.ONE_TO_TEN,
-      selectedNeed : CompanyNeed.ONLINE_TIME_TRACKING,
-      subDomain: 'alexihr',
-    },
-    {
-      name : 'Test Company',
-      industry: CompanyIndustry.SOFTWARE,
-      size: CompanySize.FIVE_HUNDRED_PLUS,
-      selectedNeed : CompanyNeed.ONLINE_TIME_TRACKING,
-      subDomain: 'testcompany',
-    }]
-    
+    data: [
+      {
+        name: 'AlexiHr',
+        industry: CompanyIndustry.SOFTWARE,
+        size: CompanySize.ONE_TO_TEN,
+        selectedNeed: CompanyNeed.ONLINE_TIME_TRACKING,
+        subDomain: 'alexihr',
+      },
+      {
+        name: 'Test Company',
+        industry: CompanyIndustry.SOFTWARE,
+        size: CompanySize.FIVE_HUNDRED_PLUS,
+        selectedNeed: CompanyNeed.ONLINE_TIME_TRACKING,
+        subDomain: 'testcompany',
+      },
+    ],
   });
 
   await seedWorkSettings();

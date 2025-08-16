@@ -64,7 +64,6 @@ const NavBar = () => {
   });
   const { data: me } = userDetails || {}; // Extract actual user data object from fetched response (or empty object)
 
-  
   // Navbar item selection
   useEffect(() => {
     const pathToIndex = (path: string) => {
@@ -103,11 +102,11 @@ const NavBar = () => {
       clearUser();
       router.push('/login');
     }
-    return <div>Error loading app</div>;  // Show generic error for other errors
+    return <div>Error loading app</div>; // Show generic error for other errors
   }
 
   if (!isLoggedIn) {
-    return null;  // Render nothing if user not logged in
+    return null; // Render nothing if user not logged in
   }
 
   return (

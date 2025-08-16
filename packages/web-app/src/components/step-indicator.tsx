@@ -5,7 +5,10 @@ interface StepIndicatorProps {
   currentStep: number;
 }
 
-export const StepIndicator = ({ totalSteps, currentStep }: StepIndicatorProps) => {
+export const StepIndicator = ({
+  totalSteps,
+  currentStep,
+}: StepIndicatorProps) => {
   return (
     <div className='flex items-center gap-2'>
       {Array.from({ length: totalSteps }).map((_, index) => {
