@@ -1,7 +1,8 @@
 'use client';
 
-import { Button } from '@/components/shadcn-ui/button';
 import Link from 'next/link';
+
+import { Button } from '@/components/shadcn-ui/button';
 
 const LoginError = () => {
   return (
@@ -20,7 +21,7 @@ const LoginError = () => {
             <Button variant='default'>Try Again</Button>
           </Link>
           <Link href='/register'>
-            //TODO implement register route
+            {/* //TODO implement register route */}
             <Button variant='secondary'>Register</Button>
           </Link>
         </div>

@@ -3,23 +3,23 @@
 import axios from 'axios';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 
 import LoginImage from '@/assets/images/login-image.png';
 import { Button } from '@/components/shadcn-ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
+import { useAuth } from '@/contexts/auth-context';
+import { usePasswordValidation } from '@/hooks/usePasswordValidation';
 import { API_URL } from '@/lib/constants';
+import { setCookie } from '@/lib/cookie-utils';
 import { isValidEmail } from '@/lib/email-helper';
 import {
   GENERIC_ERROR_MESSAGE,
   getErrorMessage,
   isResponseSuccessful,
 } from '@/lib/utils';
-import { usePasswordValidation } from '@/hooks/usePasswordValidation';
-import { useRouter } from 'next/navigation';
-import { setCookie } from '@/lib/cookie-utils';
-import { useAuth } from '@/contexts/auth-context';
 
 const Register = () => {
   const router = useRouter();
@@ -52,7 +52,7 @@ const Register = () => {
     if (registerAttempted) {
       validatePassword(password);
     }
-  }, [password]);
+  }, [password, registerAttempted, validatePassword]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -49,7 +49,7 @@ const LoginById = () => {
     };
 
     validateToken();
-  }, [params.id]);
+  }, [params.id, router, setIsLoggedIn]);
 
   return (
     <div>
