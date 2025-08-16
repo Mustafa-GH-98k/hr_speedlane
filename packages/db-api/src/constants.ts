@@ -9,4 +9,4 @@ export const ACCESS_TOKEN_EXPIRATION = '15m';
 export const COOKIE_ACCESS_TOKEN_EXPIRATION = 15 * 60 * 1000; // 15 minutes in ms;
 
 export const REFRESH_TOKEN_EXPIRATION_DAYS = 7; //days
-export const COOKIE_REFRESH_TOKEN_EXPIRATION = 7 * 24 * 60 * 1000;
+export const COOKIE_REFRESH_TOKEN_EXPIRATION = 7 * 24 * 60 * 60 * 1000;

@@ -2256,3 +2256,85 @@ paths:
                   message:
                     type: string
                     example: 'Calendar event type deleted successfully'
+  /onboarding:
+    post:
+      summary: Onboarding
+      tags:
+        - Onboarding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                companyName:
+                  type: string
+                  example: 'Company Name'
+                subdomain:
+                  type: string
+                  example: 'example'
+                size:
+                  type: string
+                  enum:
+                    [
+                      'ONE_TO_TEN',
+                      'ELEVEN_TO_FIFTY',
+                      'FIFTY_ONE_TO_TWO_HUNDRED',
+                      'TWO_HUNDRED_ONE_TO_FIVE_HUNDRED',
+                      'FIVE_HUNDRED_PLUS',
+                    ]
+                  example: 'ONE_TO_TEN'
+                industry:
+                  type: string
+                  enum:
+                    [
+                      'CRYPTO',
+                      'ECOMMERCE',
+                      'SOFTWARE',
+                      'OUTSOURCING',
+                      'HEALTH_TECH',
+                      'FINTECH',
+                      'OTHER',
+                    ]
+                  example: 'FINTECH'
+                otherIndustry:
+                  type: string
+                  example: 'Software'
+                selectedNeed:
+                  type: string
+                  enum:
+                    [
+                      'ONBOARDING_NEW_EMPLOYEES',
+                      'ONLINE_TIME_TRACKING',
+                      'PAYROLL_MANAGEMENT',
+                      'PERFORMANCE_REVIEW',
+                      'REPORTING_ANALYTICS',
+                    ]
+                  example: 'PAYROLL_MANAGEMENT'
+                companyOwnerRole:
+                  type: string
+                  enum:
+                    [
+                      'CEO_OWNER_FOUNDER',
+                      'HR_MANAGER',
+                      'HR_STAFF',
+                      'IT_TECH_MANAGER',
+                      'IT_TECH_STAFF',
+                      'OTHER',
+                    ]
+                  example: 'OTHER'
+                companyOwnerRoleOther:
+                  type: string
+                  example: 'CTO'
+      responses:
+        200:
+          description: Onboarding successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Onboarding successful'

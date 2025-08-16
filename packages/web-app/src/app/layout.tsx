@@ -2,6 +2,7 @@ import { Manrope } from 'next/font/google';
 
 import Layout from '@/components/global/nav-layout';
 import { Toaster } from '@/components/shadcn-ui/sonner';
+import { ToastController } from '@/components/toast-controller';
 import { AuthProvider } from '@/contexts/auth-context';
 import { ThemeProvider } from '@/contexts/theme-context';
 import { cn } from '@/lib/utils';
@@ -27,7 +28,6 @@ const RootLayout = ({ children }: Readonly<RootLayoutPropTypes>) => {
           manrope.className,
         )}
         // TODO implement dark mode toggle button
-        // data-theme='dark'
       >
         <AuthProvider>
           <ThemeProvider>
@@ -35,6 +35,7 @@ const RootLayout = ({ children }: Readonly<RootLayoutPropTypes>) => {
           </ThemeProvider>
         </AuthProvider>
         <Toaster />
+        <ToastController />
       </body>
     </html>
   );

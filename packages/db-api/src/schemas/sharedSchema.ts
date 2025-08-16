@@ -77,10 +77,10 @@ export const optionalUrlFieldValidator = (fieldName: string) =>
     .url({ message: `Invalid URL` })
     .optional();
 
+//TODO research proper way to add custom error to zod nativeEnum
 export const enumFieldValidator = (fieldName: string, enumType: EnumLike) =>
   z.nativeEnum(enumType, {
     required_error: `${fieldName} is required`,
-    invalid_type_error: 'Invalid auth provider',
   });
 
 export const passwordStrengthValidator = (fieldName: string = 'Password') =>

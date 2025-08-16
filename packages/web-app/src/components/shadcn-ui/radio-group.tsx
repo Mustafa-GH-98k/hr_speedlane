@@ -40,13 +40,10 @@ const RadioCard = React.forwardRef<
       )}
       {...props}
     >
-      <div className='flex flex-col items-start p-4 gap-4'>
+      <div className='flex flex-col items-start p-4 gap-1.5'>
         <div className='flex w-full items-center justify-between gap-4'>
           <div className='flex flex-col'>
             <div className='font-medium text-md'>{title}</div>
-            {description && (
-              <div className='text-sm text-muted-foreground'>{description}</div>
-            )}
           </div>
 
           <div className='flex self-end'>

@@ -95,7 +95,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             type={inputType}
             disabled={disabled}
             className={
-              'flex-1 bg-transparent border-none text-md font-medium focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-greyscale-500'
+              'flex-1 bg-transparent border-none text-greyscale-900 text-md font-medium focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-greyscale-500'
             }
             ref={ref}
             onFocus={() => setIsActive(true)}

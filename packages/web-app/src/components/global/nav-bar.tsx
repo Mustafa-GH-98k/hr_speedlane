@@ -29,7 +29,11 @@ const NavBar = () => {
   const { user, setUser } = useStore();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const { clearUser } = useStore();
+  const { setIsLoggedIn } = useAuth();
+  const pathname = usePathname();
 
+  //Keyboard shortcut handling
   const handleKeyDown = (event: KeyboardEvent) => {
     // Check if Command+F or Ctrl+F is pressed
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'f') {
@@ -46,6 +50,9 @@ const NavBar = () => {
     };
   }, []);
 
+  //Data Fetching with SWR
+  // Fetch current logged-in user's details using SWR, only if logged in
+  // SWR will cache the data for 60 minutes and avoid refetching on focus/reconnect
   const {
     data: userDetails,
     error,
@@ -55,12 +62,9 @@ const NavBar = () => {
     revalidateOnFocus: false, // Disable revalidation on focus
     revalidateOnReconnect: false, // Disable revalidation on reconnect
   });
-  const { data: me } = userDetails || {};
+  const { data: me } = userDetails || {}; // Extract actual user data object from fetched response (or empty object)
 
-  const pathname = usePathname();
-  const { clearUser } = useStore();
-  const { setIsLoggedIn } = useAuth();
-
+  // Navbar item selection
   useEffect(() => {
     const pathToIndex = (path: string) => {
       return navbarItems.findIndex((link) => link.href === path);
@@ -72,6 +76,7 @@ const NavBar = () => {
     }
   }, [pathname]);
 
+  // Updating user store when data changes
   useEffect(() => {
     if (me && user?.id !== me.id) {
       setUser({
@@ -86,8 +91,10 @@ const NavBar = () => {
     }
   }, [me, user?.id, setUser]);
 
+  // Handling Errors
   if (isLoading) return <div>Loading...</div>;
   if (isLoggedIn && error) {
+    // Unauthorized - clear cookies, logout user, redirect to login
     if (error.status === 401) {
       clearCookie('email');
       clearCookie('loggedIn');
@@ -95,11 +102,11 @@ const NavBar = () => {
       clearUser();
       router.push('/login');
     }
-    return <div>Error loading app</div>;
+    return <div>Error loading app</div>; // Show generic error for other errors
   }
 
   if (!isLoggedIn) {
-    return null;
+    return null; // Render nothing if user not logged in
   }
 
   return (

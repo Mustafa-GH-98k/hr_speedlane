@@ -218,7 +218,7 @@ export const registerWithEmail = async (req: Request, res: Response) => {
     handleErrorResponse({
       res,
       error,
-      message: `Error logging in with email: ${email}`,
+      message: `Error registering  with email: ${email}`,
       source: 'userAuthController.registerWithEmail',
     });
   }

@@ -34,6 +34,46 @@ enum AuthProvider {
   @@schema("public")
 }
 
+enum CompanySize {
+  ONE_TO_TEN
+  ELEVEN_TO_FIFTY
+  FIFTY_ONE_TO_TWO_HUNDRED
+  TWO_HUNDRED_ONE_TO_FIVE_HUNDRED
+  FIVE_HUNDRED_PLUS
+  @@schema("public")
+}
+
+enum CompanyIndustry {
+  CRYPTO
+  ECOMMERCE
+  SOFTWARE
+  OUTSOURCING
+  HEALTH_TECH
+  FINTECH
+  OTHER
+  @@schema("public")
+}
+
+enum CompanyRole {
+  CEO_OWNER_FOUNDER
+  HR_MANAGER
+  HR_STAFF
+  IT_TECH_MANAGER
+  IT_TECH_STAFF
+  OTHER
+  @@schema("public")
+}
+
+enum CompanyNeed {
+  ONBOARDING_NEW_EMPLOYEES
+  ONLINE_TIME_TRACKING
+  PAYROLL_MANAGEMENT
+  PERFORMANCE_REVIEW
+  REPORTING_ANALYTICS
+
+  @@schema("public")
+}
+
 enum UserRole {
   ADMIN
   EMPLOYEE
@@ -124,6 +164,8 @@ model User {
   userAuthMethods UserAuthMethod[]
   userPassword   UserPassword? @relation("UserToPassword")
   skills           Skill[]
+  companyOwnerRole CompanyOwnerRole?
+  companyOwner CompanyOwner?
 
   createdTodos            Todo[]           @relation("TodoCreatedBy")
   assignedTodos           Todo[]           @relation("TodoAssignedTo")
@@ -510,13 +552,52 @@ model Company {
   deletedAt             DateTime?
   WorkSettingId         Int?
   externalEmailsAllowed Boolean   @default(false)
+  subDomain    String  @unique
+  size  CompanySize
+  industry  CompanyIndustry
+  otherIndustry String? //  optional free text if industry = OTHER
+  selectedNeed CompanyNeed
 
   locations   Location[]
   departments Department[]
   teams       Team[]
   groups      Group[]
+  companyOwnerRole CompanyOwnerRole?
+  companyOwner CompanyOwner?
 
   @@index([deletedAt])
+  @@schema("public")
+}
+
+model CompanyOwnerRole {
+  //only admin role users can own companies --> onboarding cares about the owner's role only
+  id                    Int       @id @default(autoincrement())
+
+  userId    Int         @unique //owner has only one company , company has only one owner
+  companyId Int         @unique // both can appear only once in this table
+
+  role      CompanyRole
+  otherRole String?     // optional free text if role = OTHER
+
+  user      User        @relation(fields: [userId], references: [id])
+  company   Company     @relation(fields: [companyId], references: [id])
+
+  @@unique([userId, companyId])  
+  @@schema("public")
+}
+
+model CompanyOwner {
+  //only admin role users can own companies 
+  id       Int     @id @default(autoincrement())
+
+  userId   Int     @unique  //owner has only one company , company has only one owner
+  companyId Int    @unique  // both can appear only once in this table
+
+
+  user     User    @relation(fields: [userId], references: [id])
+  company  Company @relation(fields: [companyId], references: [id])
+
+  @@unique([userId, companyId]) 
   @@schema("public")
 }
 

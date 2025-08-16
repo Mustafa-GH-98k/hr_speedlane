@@ -62,6 +62,7 @@ const config = {
         regular: '400',
       },
       colors: {
+        'pure-white': 'var(--color-pure-white)',
         border: 'var(--color-border)',
         input: 'var(--color-input)',
         ring: 'var(--color-ring)',

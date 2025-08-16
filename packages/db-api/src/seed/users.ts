@@ -1,4 +1,4 @@
-import { Prisma, UserRole } from '@prisma/client';
+import { CompanyRole, Prisma, UserRole } from '@prisma/client';
 import { writePrisma } from '../prisma';
 import { faker } from '@faker-js/faker';
 import bcrypt from 'bcrypt';
@@ -63,6 +63,16 @@ const users = [
     workSettingId: null,
     role: UserRole.EMPLOYEE,
   },
+  {
+    firstName: 'Alexi',
+    lastName: 'Akl',
+    email: 'info@onramplebanon.com',
+    password: hashPassword('password123'),
+    locationId: 3,
+    reportsToId: null,
+    workSettingId: null,
+    role: UserRole.ADMIN,
+  },
 ];
 
 const usersDepartments = [
@@ -125,6 +135,31 @@ const usersUserPasswords = users.map((user, index) => ({
   password: user.password,
 }));
 
+const usersCompanyOwners = [
+  {
+    userId: 94,
+    companyId: 1,
+  },
+  {
+    userId: 91,
+    companyId: 2,
+  },
+];
+
+const usersCompanyOwnerRoles = [
+  {
+    userId: 94,
+    companyId: 1,
+    role: CompanyRole.OTHER,
+    otherRole: 'Senior Developer',
+  },
+  {
+    userId: 91,
+    companyId: 2,
+    role: CompanyRole.CEO_OWNER_FOUNDER,
+  },
+];
+
 export const seedUsers = async () => {
   await writePrisma.$transaction(async (prisma: Prisma.TransactionClient) => {
     await Promise.all(
@@ -173,6 +208,20 @@ const seedUserRelations = async () => {
     await writePrisma.userGroup.create({
       data: {
         ...userGroup,
+      },
+    });
+  });
+  usersCompanyOwners.forEach(async (userCompanyOwner) => {
+    await writePrisma.companyOwner.create({
+      data: {
+        ...userCompanyOwner,
+      },
+    });
+  });
+  usersCompanyOwnerRoles.forEach(async (userCompanyOwnerRole) => {
+    await writePrisma.companyOwnerRole.create({
+      data: {
+        ...userCompanyOwnerRole,
       },
     });
   });

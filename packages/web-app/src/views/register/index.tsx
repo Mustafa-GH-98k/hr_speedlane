@@ -83,7 +83,7 @@ const Register = () => {
         setMessage("You've registered successfully!");
         setApiError(null);
         setIsLoggedIn(true);
-        router.push('/');
+        router.push('/onboarding');
       } else {
         setApiError(GENERIC_ERROR_MESSAGE);
       }

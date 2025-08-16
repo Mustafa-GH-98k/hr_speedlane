@@ -8,6 +8,7 @@ import swaggerUi from 'swagger-ui-express';
 import locationRouter from './routes/locationRoutes';
 import userAuthRouter from './routes/userAuthRoutes';
 import userRouter from './routes/userRoutes';
+import onboardingRouter from './routes/onboardingRoutes';
 import { writePrisma, readPrisma, adminPrisma } from '@/prisma';
 import redis from '@/redis';
 import '@/passport';
@@ -65,7 +66,7 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-const routers = [locationRouter, userAuthRouter, userRouter];
+const routers = [locationRouter, userAuthRouter, userRouter, onboardingRouter];
 
 routers.forEach((router) => {
   app.use('/api/v1', router);
