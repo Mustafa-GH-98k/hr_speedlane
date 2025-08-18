@@ -147,7 +147,7 @@ export const updateCompanyDetails = async ({
       size: company.size,
       subDomain: company.subDomain,
     };
-    return { data: { ...companyDTO, noChanes: true } };
+    return { data: { ...companyDTO, noChanges: true } };
   }
 
   const updatedCompany = await writePrisma.company.update({
