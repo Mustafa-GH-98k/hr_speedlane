@@ -83,6 +83,16 @@ export const enumFieldValidator = (fieldName: string, enumType: EnumLike) =>
     required_error: `${fieldName} is required`,
   });
 
+export const optionalEnumFieldValidator = (
+  fieldName: string,
+  enumType: EnumLike,
+) =>
+  z
+    .nativeEnum(enumType, {
+      required_error: `${fieldName} is required`,
+    })
+    .optional();
+
 export const passwordStrengthValidator = (fieldName: string = 'Password') =>
   z
     .string()
@@ -98,4 +108,12 @@ export const passwordStrengthValidator = (fieldName: string = 'Password') =>
     })
     .regex(/[^A-Za-z0-9]/, {
       message: `${fieldName} must contain at least one special character`,
+    });
+
+export const positiveNumberParamValidator = (fieldName: string) =>
+  z.coerce
+    .number({ message: `${fieldName} route parameter must be a number` })
+    .int({ message: `${fieldName} route parameter must be an integer` })
+    .positive({
+      message: `${fieldName} route parameter must be a positive number`,
     });
