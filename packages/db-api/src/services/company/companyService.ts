@@ -1,4 +1,9 @@
-import { BadRequestError, NotFoundError } from '@/errorHandlers/apiErrors';
+import {
+  BadRequestError,
+  ForbiddenError,
+  NotFoundError,
+} from '@/errorHandlers/apiErrors';
+import { userBelongsToCompany } from '@/helpers';
 import { readPrisma, writePrisma } from '@/prisma';
 import { CompanyIndustry, CompanyRole, CompanySize } from '@prisma/client';
 
@@ -21,6 +26,7 @@ type CompanyResponse = {
 
 interface UpdateCompanyDetailsParams {
   id: number;
+  userId: number;
   name?: string;
   industry?: string; //implicitly set industry field to OTHER and update the otherIndustry field
   size?: CompanySize;
@@ -89,6 +95,7 @@ export const getCompanyDetailsByUser = async ({
 
 export const updateCompanyDetails = async ({
   id,
+  userId,
   name,
   industry,
   size,
@@ -102,6 +109,11 @@ export const updateCompanyDetails = async ({
   ) {
     //decided to throw instead of returning the original company to save querying resources costs
     throw new BadRequestError('No fields provided to update');
+  }
+
+  //decided not to refactor this check into a middleware
+  if (!(await userBelongsToCompany(userId, id))) {
+    throw new ForbiddenError('You are not allowed to update this company!');
   }
 
   const company = await readPrisma.company.findUnique({ where: { id } });
