@@ -139,3 +139,17 @@ export const hasCompletedOnboarding = async (userId: number) => {
 
   return false;
 };
+
+export const userBelongsToCompany = async (
+  userId: number,
+  companyId: number,
+) => {
+  //TODO check if including user and company and returning them reduces the cost by removing subsequent queries
+  const userCompany = await readPrisma.userCompany.findUnique({
+    where: {
+      userId: userId,
+      companyId: companyId,
+    },
+  });
+  return !!userCompany;
+};
