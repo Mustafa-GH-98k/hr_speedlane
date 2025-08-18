@@ -6,6 +6,7 @@ import { checkPortInUse } from './helpers';
 import YAML from 'yamljs';
 import swaggerUi from 'swagger-ui-express';
 import locationRouter from './routes/locationRoutes';
+import companyRouter from './routes/companyRoutes';
 import userAuthRouter from './routes/userAuthRoutes';
 import userRouter from './routes/userRoutes';
 import onboardingRouter from './routes/onboardingRoutes';
@@ -66,7 +67,13 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-const routers = [locationRouter, userAuthRouter, userRouter, onboardingRouter];
+const routers = [
+  locationRouter,
+  userAuthRouter,
+  userRouter,
+  onboardingRouter,
+  companyRouter,
+];
 
 routers.forEach((router) => {
   app.use('/api/v1', router);
