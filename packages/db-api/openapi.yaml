@@ -2338,3 +2338,205 @@ paths:
                   message:
                     type: string
                     example: 'Onboarding successful'
+  /company/user:
+    get:
+      summary: Get company details for a user
+      tags:
+        - Company
+      responses:
+        200:
+          description: Company details fetched successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 'comp_001'
+                      name:
+                        type: string
+                        example: 'Example Company'
+                      industry:
+                        type: string
+                        enum:
+                          - CRYPTO
+                          - ECOMMERCE
+                          - SOFTWARE
+                          - OUTSOURCING
+                          - HEALTH_TECH
+                          - FINTECH
+                          - OTHER
+                        example: FINTECH
+                      otherIndustry:
+                        type: string
+                        example: 'Software'
+                      size:
+                        type: string
+                        enum:
+                          - ONE_TO_TEN
+                          - ELEVEN_TO_FIFTY
+                          - FIFTY_ONE_TO_TWO_HUNDRED
+                          - TWO_HUNDRED_ONE_TO_FIVE_HUNDRED
+                          - FIVE_HUNDRED_PLUS
+                        example: ONE_TO_TEN
+                      subDomain:
+                        type: string
+                        example: 'example'
+                      companyOwnerFirstName:
+                        type: string
+                        example: 'John'
+                      companyOwnerLastName:
+                        type: string
+                        example: 'Doe'
+                      companyOwnerRole:
+                        type: string
+                        enum:
+                          - CEO_OWNER_FOUNDER
+                          - HR_MANAGER
+                          - HR_STAFF
+                          - IT_TECH_MANAGER
+                          - IT_TECH_STAFF
+                          - OTHER
+                        example: OTHER
+                      otherCompanyOwnerRole:
+                        type: string
+                        example: 'CTO'
+        404:
+          description: User or company not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'User is not associated with a company'
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error fetching company details for user: 123e4567-e89b-12d3-a456-426614174000'
+
+  /company/update/{id}:
+    patch:
+      summary: Update company details
+      tags:
+        - Company
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            example: 1
+          description: ID of the company to update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'New Company Name'
+                  description: Optional, new name of the company
+                industry:
+                  type: string
+                  example: 'Healthcare'
+                  description: Optional, if provided sets `industry` to OTHER and updates `otherIndustry`
+                size:
+                  type: string
+                  enum:
+                    - ONE_TO_TEN
+                    - ELEVEN_TO_FIFTY
+                    - FIFTY_ONE_TO_TWO_HUNDRED
+                    - TWO_HUNDRED_ONE_TO_FIVE_HUNDRED
+                    - FIVE_HUNDRED_PLUS
+                  example: ONE_TO_TEN
+                subDomain:
+                  type: string
+                  example: 'newexample'
+                  description: Optional, must be unique
+      responses:
+        200:
+          description: Company details updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                        example: 'New Company Name'
+                      industry:
+                        type: string
+                        example: OTHER
+                      otherIndustry:
+                        type: string
+                        example: 'Healthcare'
+                      size:
+                        type: string
+                        example: ONE_TO_TEN
+                      subDomain:
+                        type: string
+                        example: 'newexample'
+                      noChanges:
+                        type: boolean
+                        description: True if no fields were updated; only present when no updates occur
+                        example: true
+        400:
+          description: Bad request, e.g., no fields provided or subdomain already exists
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'No fields provided to update'
+        403:
+          description: Forbidden, user cannot update this company
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'You are not allowed to update this company!'
+        404:
+          description: Company not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Company not found'
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error updating company details'
