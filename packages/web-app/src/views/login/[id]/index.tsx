@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { API_URL } from '@/lib/constants';
 import { setCookie } from '@/lib/cookie-utils';
 import { isResponseSuccessful } from '@/lib/utils';
+import { authApi } from '@/lib/api';
 
 type LoginByIdParams = {
   id: string;
@@ -23,7 +24,7 @@ const LoginById = () => {
   useEffect(() => {
     const validateToken = async () => {
       try {
-        const response = await axios.post(
+        const response = await authApi.post(
           `${API_URL}/validate-token`,
           {
             loginToken: params.id,

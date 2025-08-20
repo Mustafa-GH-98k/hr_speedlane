@@ -21,6 +21,7 @@ import {
   getErrorMessage,
   isResponseSuccessful,
 } from '@/lib/utils';
+import { authApi } from '@/lib/api';
 
 const Register = () => {
   const router = useRouter();
@@ -66,7 +67,7 @@ const Register = () => {
     if (!isValid) return;
 
     try {
-      const response = await axios.post(
+      const response = await authApi.post(
         `${API_URL}/register`,
         {
           email,

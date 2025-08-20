@@ -13,6 +13,7 @@ import { clearCookie } from '@/lib/cookie-utils';
 import { clearLocalStorage } from '@/lib/localstorage-helpers';
 import useStore from '@/lib/store';
 import { isResponseSuccessful } from '@/lib/utils';
+import { authApi } from '@/lib/api';
 
 const Home = () => {
   const router = useRouter();
@@ -20,7 +21,7 @@ const Home = () => {
   const { setIsLoggedIn } = useAuth();
 
   const logout = async () => {
-    const response = await axios.post(
+    const response = await authApi.post(
       `${API_URL}/logout`,
       {},
       {

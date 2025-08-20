@@ -32,6 +32,7 @@ import {
   stepData,
 } from './constants';
 import { cleanOnboardingPayload, validateStep } from './utils';
+import { authApi } from '@/lib/api';
 
 export interface OnboardingFormData {
   companyName: string;
@@ -118,7 +119,7 @@ const Onboarding = () => {
     const payload = cleanOnboardingPayload(formData);
 
     try {
-      const response = await axios.post(`${API_URL}/onboarding`, payload, {
+      const response = await authApi.post(`${API_URL}/onboarding`, payload, {
         withCredentials: true,
       });
 

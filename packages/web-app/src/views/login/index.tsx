@@ -17,6 +17,7 @@ import {
   getErrorMessage,
   isResponseSuccessful,
 } from '@/lib/utils';
+import { publicApi } from '@/lib/api';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -47,7 +48,7 @@ const Login = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.post(`${API_URL}/login`, {
+      const response = await publicApi.post(`${API_URL}/login`, {
         email,
         password,
       });

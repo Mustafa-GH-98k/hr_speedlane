@@ -15,6 +15,7 @@ import {
 import { DataTable } from '@/components/ui/data-table';
 import { API_URL } from '@/lib/constants';
 import { capitalize, authFetcher, getInitials } from '@/lib/utils';
+import { authApi } from '@/lib/api';
 
 export type User = {
   id: number;
@@ -124,7 +125,7 @@ const Users = () => {
 
   const deleteUser = async (id: number) => {
     try {
-      await axios.delete(`${API_URL}/users/${id}`, {
+      await authApi.delete(`${API_URL}/users/${id}`, {
         withCredentials: true,
       });
     } catch (error) {
