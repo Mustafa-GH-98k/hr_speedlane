@@ -6,7 +6,7 @@ import useSWR from 'swr';
 import { useAuth } from '@/contexts/auth-context';
 import useStore from '@/lib/store';
 import { API_URL } from '@/lib/constants';
-import { fetcher } from '@/lib/utils';
+import { authFetcher } from '@/lib/utils';
 import { Button } from '@/components/shadcn-ui/button';
 import { Icon } from '@/components/ui/icon';
 import {
@@ -37,7 +37,7 @@ const CompanyProfilePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const swrKey = isLoggedIn ? `${API_URL}/company/user` : null;
-  const { data: response, error, isLoading } = useSWR<{ data: CompanyData }>(swrKey, fetcher);
+  const { data: response, error, isLoading } = useSWR<{ data: CompanyData }>(swrKey, authFetcher);
 
   // Determine user's permission
   const isAdmin = user?.role === 'ADMIN';

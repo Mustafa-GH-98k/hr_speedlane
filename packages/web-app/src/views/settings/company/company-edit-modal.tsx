@@ -20,6 +20,7 @@ import { CompanyData } from '.';
 import { Button } from '@/components/shadcn-ui/button';
 import { GENERIC_ERROR_MESSAGE, getErrorMessage, isResponseSuccessful } from '@/lib/utils';
 import { FormError } from '@/components/ui/form-error';
+import { authApi } from '@/lib/api';
 
 interface CompanyEditData {
   name: string;
@@ -63,7 +64,7 @@ export const CompanyEditModal = ({ companyData, isOpen, onClose }: CompanyEditMo
 
     try {
       // Send the PATCH request to the backend with the company ID
-      const response = await axios.patch(`${API_URL}/company/update/${companyData.id}`, patchPayload, {
+      const response = await authApi.patch(`${API_URL}/company/update/${companyData.id}`, patchPayload, {
         withCredentials: true,
       });
 
