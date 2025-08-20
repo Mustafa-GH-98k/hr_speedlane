@@ -82,6 +82,7 @@ export const authMiddleware = async (
   } catch (error) {
     return handleErrorResponse({
       res,
+      status: 401,
       error,
       message: `Internal Server Error`,
       source: 'authMiddleware',
@@ -104,6 +105,7 @@ export const authRolesMiddleware = (roles: UserRole[]) => {
     } catch (error) {
       return handleErrorResponse({
         res,
+        status: 401,
         error,
         message: `Internal Server Error`,
         source: 'authRolesMiddleware',

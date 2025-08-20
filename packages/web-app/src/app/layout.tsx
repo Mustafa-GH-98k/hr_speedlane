@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/contexts/theme-context';
 import { cn } from '@/lib/utils';
 
 import '@/styles/globals.scss';
+import AuthEventListener from '@/components/global/auth-event-listener';
 
 const manrope = Manrope({
   weight: ['200', '300', '400', '500', '600', '700', '800'],
@@ -29,6 +30,7 @@ const RootLayout = ({ children }: Readonly<RootLayoutPropTypes>) => {
         // TODO implement dark mode toggle button
       >
         <AuthProvider>
+          <AuthEventListener/>
           <ThemeProvider>{children}</ThemeProvider>
         </AuthProvider>
         <Toaster />

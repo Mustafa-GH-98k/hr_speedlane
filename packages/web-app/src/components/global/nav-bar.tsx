@@ -16,7 +16,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { API_URL, navbarItems } from '@/lib/constants';
 import { clearCookie } from '@/lib/cookie-utils';
 import useStore from '@/lib/store';
-import { cn, fetcher, getInitials } from '@/lib/utils';
+import { cn, authFetcher, getInitials } from '@/lib/utils';
 
 import { ThemeToggleButton } from '../theme-toggle-button';
 import { Icon } from '../ui/icon';
@@ -58,7 +58,7 @@ const NavBar = () => {
     data: userDetails,
     error,
     isLoading,
-  } = useSWR(isLoggedIn ? `${API_URL}/users/me` : null, fetcher, {
+  } = useSWR(isLoggedIn ? `${API_URL}/users/me` : null, authFetcher, {
     dedupingInterval: 60000 * 60, // Cache data for 60 minutes
     revalidateOnFocus: false, // Disable revalidation on focus
     revalidateOnReconnect: false, // Disable revalidation on reconnect

@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/sheet';
 import { API_URL } from '@/lib/constants';
 import { performRequest } from '@/lib/perform-request';
-import { fetcher, fetcherWithQueryParams } from '@/lib/utils';
+import { authFetcher, fetcherWithQueryParams } from '@/lib/utils';
 
 import { calendarStatusFormSchema } from './schema';
 
@@ -59,7 +59,7 @@ const AddStatus = ({
   onSuccess: () => void;
 }) => {
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
-  const { data: users, isLoading } = useSWR(`${API_URL}/users`, fetcher);
+  const { data: users, isLoading } = useSWR(`${API_URL}/users`, authFetcher);
 
   const { data: statuses, isLoading: statusIsLoading } = useSWR(
     [`${API_URL}/calendar-event-types`, { params: queryParams }],
