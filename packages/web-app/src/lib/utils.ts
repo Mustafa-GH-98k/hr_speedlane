@@ -1,7 +1,13 @@
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+
 import { authApi, publicApi } from './api';
+
+interface LabelOption {
+  value: string;
+  label: string;
+}
 
 export const GENERIC_ERROR_MESSAGE =
   'An error occurred. Please try again later.';
@@ -61,4 +67,12 @@ export const getInitials = (firstName: string, lastName: string) => {
 
 export const capitalize = (str: string) => {
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+};
+
+export const getLabelFromValue = (
+  value: string,
+  options: LabelOption[],
+): string => {
+  const foundOption = options.find((option) => option.value === value);
+  return foundOption ? foundOption.label : value;
 };
