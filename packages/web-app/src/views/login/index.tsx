@@ -7,6 +7,7 @@ import React, { useEffect, useState } from 'react';
 
 import LoginImage from '@/assets/images/login-image.png';
 import { Button } from '@/components/shadcn-ui/button';
+import { ThemeToggleButton } from '@/components/theme-toggle-button';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { API_URL } from '@/lib/constants';
@@ -64,6 +65,9 @@ const Login = () => {
 
   return (
     <div className='container relative min-w-full'>
+      <div className='absolute top-4 right-4 z-50'>
+        <ThemeToggleButton />
+      </div>
       <div className='flex flex-col lg:flex-row h-screen text-greyscale-900'>
         <div className='hidden lg:flex text-white w-1/2 flex-col'>
           <div className='relative w-full h-full'>

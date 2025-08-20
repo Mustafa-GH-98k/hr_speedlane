@@ -18,6 +18,7 @@ import { clearCookie } from '@/lib/cookie-utils';
 import useStore from '@/lib/store';
 import { cn, fetcher, getInitials } from '@/lib/utils';
 
+import { ThemeToggleButton } from '../theme-toggle-button';
 import { Icon } from '../ui/icon';
 
 const NavBar = () => {
@@ -110,11 +111,11 @@ const NavBar = () => {
   }
 
   return (
-    <header className='bg-white shadow-sm relative'>
+    <header className='bg-background shadow-sm relative'>
       <div className='flex justify-end items-center py-4 px-9 lg:justify-between'>
         <Button
           variant={'ghost'}
-          className='hover:bg-white p-0 mr-auto lg:hidden'
+          className='text-foreground p-0 mr-auto lg:hidden'
           onClick={() => {
             alert('Left Nav clicked');
           }}
@@ -134,7 +135,7 @@ const NavBar = () => {
                 width={24}
                 height={24}
                 icon='greenLogo'
-                className='text-secondary hover:bg-white p-0'
+                className='text-secondary p-0'
               />
               <h3 className='text-2xl font-bold text-secondary'>HR </h3>
             </div>
@@ -144,8 +145,7 @@ const NavBar = () => {
               width={27}
               height={16}
               className={
-                'text-secondary hover:bg-white p-0 ' +
-                `${isLeftNavOpen ? '' : 'rotate-180'}`
+                'text-foreground p-0 ' + `${isLeftNavOpen ? '' : 'rotate-180'}`
               }
             />
           </Link>
@@ -186,7 +186,8 @@ const NavBar = () => {
             </ul>
           </nav>
         </div>
-        <div className='flex gap-6'>
+        <div className='flex gap-6 text-foreground'>
+          <ThemeToggleButton />
           <Button
             variant={'ghost'}
             className='[&_svg]:size-6 h-auto p-1 self-center'
@@ -207,7 +208,7 @@ const NavBar = () => {
               setSelected(-1);
             }}
             variant={'ghost'}
-            className='flex items-center gap-2 cursor-pointer p-0 hover:bg-white'
+            className='flex items-center gap-2 cursor-pointer p-0 '
           >
             <Avatar className='h-8 w-8'>
               <AvatarImage
