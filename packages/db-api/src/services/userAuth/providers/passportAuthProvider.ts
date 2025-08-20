@@ -120,5 +120,13 @@ const registerAndLinkNewUser = async (
 
   await linkProvider(newUser.id, provider, providerUserId);
 
+  //linking user to company
+  await writePrisma.userCompany.create({
+    data: {
+      userId: newUser.id,
+      companyId: 1, //! default company
+    },
+  })
+
   return { id: newUser.id, role: newUser.role };
 };
