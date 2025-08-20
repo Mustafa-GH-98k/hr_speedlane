@@ -14,7 +14,7 @@ import {
 } from '@/components/shadcn-ui/avatar';
 import { DataTable } from '@/components/ui/data-table';
 import { API_URL } from '@/lib/constants';
-import { capitalize, fetcher, getInitials } from '@/lib/utils';
+import { capitalize, authFetcher, getInitials } from '@/lib/utils';
 
 export type User = {
   id: number;
@@ -96,7 +96,7 @@ const createColumns = (data: User[]): ColumnDef<User>[] => {
 };
 
 const Users = () => {
-  const { data: usersCount } = useSWR(`${API_URL}/users/count`, fetcher);
+  const { data: usersCount } = useSWR(`${API_URL}/users/count`, authFetcher);
 
   const [pagination, setPagination] = React.useState<PaginationState>({
     pageIndex: 0,
@@ -111,7 +111,7 @@ const Users = () => {
     mutate,
   } = useSWR(
     `${API_URL}/users?page=${pagination.pageIndex}&limit=${pagination.pageSize}`,
-    fetcher,
+    authFetcher,
   );
 
   const pageCount = useMemo(() => {

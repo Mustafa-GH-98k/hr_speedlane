@@ -1,6 +1,7 @@
 import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { authApi, publicApi } from './api';
 
 export const GENERIC_ERROR_MESSAGE =
   'An error occurred. Please try again later.';
@@ -9,10 +10,15 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export const fetcher = async (url: string) => {
-  const response = await axios.get(url, {
+export const authFetcher = async (url: string) => {
+  const response = await authApi.get(url, {
     withCredentials: true,
   });
+  return response.data;
+};
+
+export const publicFetcher = async (url: string) => {
+  const response = await publicApi.get(url);
   return response.data;
 };
 

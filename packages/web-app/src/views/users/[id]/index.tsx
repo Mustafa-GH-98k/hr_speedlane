@@ -5,7 +5,7 @@ import React from 'react';
 import useSWR from 'swr';
 
 import { API_URL } from '@/lib/constants';
-import { fetcher } from '@/lib/utils';
+import { authFetcher } from '@/lib/utils';
 
 type UserDetailsParams = {
   id: string;
@@ -17,7 +17,7 @@ const UserDetails = () => {
     data: userData,
     error,
     isLoading,
-  } = useSWR(`${API_URL}/users/${params.id}`, fetcher);
+  } = useSWR(`${API_URL}/users/${params.id}`, authFetcher);
   const { data: user } = userData || {};
 
   if (isLoading) return <div>Loading...</div>;
