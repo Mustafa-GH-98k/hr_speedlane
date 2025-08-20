@@ -1,4 +1,5 @@
-import { CompanyIndustry, CompanyRole } from './constants';
+import { CompanyIndustry, CompanyRole } from '@/lib/company-data';
+
 import { OnboardingFormData } from '.';
 
 export function validateStep(formData: OnboardingFormData, step: number) {
