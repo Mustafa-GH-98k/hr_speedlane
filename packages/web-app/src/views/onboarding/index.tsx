@@ -1,11 +1,17 @@
 'use client';
 
-import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 
 import { Button } from '@/components/shadcn-ui/button';
 import { FormError } from '@/components/ui/form-error';
+import { authApi } from '@/lib/api';
+import {
+  CompanyIndustry,
+  CompanyNeed,
+  CompanyRole,
+  CompanySize,
+} from '@/lib/company-data';
 import { API_URL } from '@/lib/constants';
 import {
   clearLocalStorage,
@@ -18,23 +24,13 @@ import {
   isResponseSuccessful,
 } from '@/lib/utils';
 
-
-
-import {
-  CompanyIndustry,
-  CompanyNeed,
-  CompanyRole,
-  CompanySize,
-  ONBOARDING_STORAGE_KEY,
-  stepData,
-} from './constants';
 import { cleanOnboardingPayload, validateStep } from './utils';
-import { authApi } from '@/lib/api';
 import Step1 from '@/components/onboarding/step1';
 import Step2 from '@/components/onboarding/step2';
 import Step3 from '@/components/onboarding/step3';
 import Step4 from '@/components/onboarding/step4';
 import { OnboardingStepLayout } from '@/components/onboarding/onboarding-step-layout';
+import { ONBOARDING_STORAGE_KEY, stepData } from './constants';
 
 
 export interface OnboardingFormData {
