@@ -6,7 +6,7 @@ import useSWR from 'swr';
 import { useAuth } from '@/contexts/auth-context';
 import useStore from '@/lib/store';
 import { API_URL } from '@/lib/constants';
-import { authFetcher } from '@/lib/utils';
+import { authFetcher, getLabelFromValue } from '@/lib/utils';
 import { Button } from '@/components/shadcn-ui/button';
 import { Icon } from '@/components/ui/icon';
 import {
@@ -16,6 +16,7 @@ import {
   TooltipTrigger,
 } from '@/components/shadcn-ui/tooltip';
 import { CompanyEditModal } from './company-edit-modal';
+import { industryOptions, roleOptions, sizeOptions } from '@/lib/company-data';
 
 
 export interface CompanyData {
@@ -85,23 +86,23 @@ const CompanyProfilePage = () => {
         <div className='flex flex-col'>
           <label className='text-sm text-muted-foreground'>Industry</label>
           <p className='text-lg font-medium '>
-            {companyData.industry === "OTHER" ? companyData.otherIndustry : companyData.industry}
+            {companyData.industry === "OTHER" ? companyData.otherIndustry : getLabelFromValue(companyData.industry, industryOptions)}
           </p>
         </div>
         <div className='flex flex-col'>
           <label className='text-sm text-muted-foreground'>Company Size</label>
-          <p className='text-lg font-medium '>{companyData.size}</p>
+          <p className='text-lg font-medium '>{getLabelFromValue(companyData.size, sizeOptions)}</p>
         </div>
         <div className='flex flex-col'>
           <label className='text-sm text-muted-foreground'>Subdomain</label>
-          <p className='text-lg font-medium '>{companyData.subDomain}</p>
+          <p className='text-lg font-medium '>{companyData.subDomain} .hr</p>
         </div>
         
         <div className='md:col-span-2 border-t border-border mt-4 pt-6'>
           <h3 className='text-sm text-muted-foreground mb-1'>Company Owner</h3>
           <p className='text-lg font-medium '>
             {companyData.companyOwnerFirstName} {companyData.companyOwnerLastName}
-            <span className='text-muted-foreground font-normal'> ({companyData.companyOwnerRole})</span>
+            <span className='text-muted-foreground font-normal'> ({getLabelFromValue(companyData.companyOwnerRole, roleOptions)})</span>
           </p>
         </div>
       </div>
