@@ -25,8 +25,10 @@ const AuthEventListener = ()=> {
       //  Clear any auth-related cookies
       clearCookie('email');
       clearCookie('loggedIn');
-      clearCookie('session');
-      clearCookie('refreshToken');
+
+      //commented these out as frontend doesnt have access to them 
+      // clearCookie('session');
+      // clearCookie('refreshToken');
 
       // Redirect to the login page
       router.push('/login');

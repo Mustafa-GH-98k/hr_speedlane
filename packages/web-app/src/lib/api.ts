@@ -21,7 +21,7 @@ authApi.interceptors.response.use(
       originalRequest._retry = true;
 
       if (!refreshTokenPromise) {
-        refreshTokenPromise = axios.get(`/refresh-token` , {
+        refreshTokenPromise = axios.get(`${API_URL}/refresh-token` , {
           withCredentials: true
         }) 
           .finally(() => {
