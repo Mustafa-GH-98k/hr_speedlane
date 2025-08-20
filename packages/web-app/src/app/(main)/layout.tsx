@@ -1,9 +1,6 @@
-
 import Layout from '@/components/global/nav-layout';
 
 import '@/styles/globals.scss';
-
-
 
 type RootLayoutPropTypes = {
   children: React.ReactNode;
