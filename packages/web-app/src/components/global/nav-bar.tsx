@@ -113,15 +113,17 @@ const NavBar = () => {
   return (
     <header className='bg-background shadow-sm relative'>
       <div className='flex justify-end items-center py-4 px-9 lg:justify-between'>
+        <Link className='mr-auto' href={'/'}>
         <Button
           variant={'ghost'}
           className='text-foreground p-0 mr-auto lg:hidden'
           onClick={() => {
-            alert('Left Nav clicked');
+            // alert('Left Nav clicked');
           }}
         >
           <Icon icon='exportMenu' />
         </Button>
+        </Link>
         <div className='hidden items-center gap-9 lg:flex'>
           <Link
             href={'/'}
@@ -202,6 +204,7 @@ const NavBar = () => {
           >
             <Icon icon='mail' />
           </Button>
+          <Link className='' href={'/settings/company'}>
           <Button
             onClick={() => {
               setProfileActionsOpen((value) => !value);
@@ -225,6 +228,7 @@ const NavBar = () => {
               className={`${isProfileActionsOpen ? 'rotate-180' : ''}`}
             />
           </Button>
+          </Link>
         </div>
       </div>
     </header>
