@@ -1,10 +1,11 @@
-import { ChangeEvent } from 'react';
+import { ChangeEvent, ReactNode } from 'react';
 
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import RadioSelect from '@/components/ui/radio-select';
 import { sizeOptions } from '@/lib/company-data';
 import { OnboardingFormData } from '@/views/onboarding';
+import { SubdomainStatus } from '@/hooks/useSubdomainAvailability';
 
 
 interface Step1Props {
@@ -13,11 +14,15 @@ interface Step1Props {
   handleRadioChange: (
     name: keyof OnboardingFormData,
   ) => (value: string) => void;
+  subdomainStatus: SubdomainStatus; 
+  subdomainFeedbackIcon: ReactNode;
 }
 export default function Step1({
   formData,
   handleChange,
   handleRadioChange,
+  subdomainStatus,
+  subdomainFeedbackIcon,
 }: Step1Props) {
   return (
     <div className='flex flex-col gap-6'>
@@ -40,11 +45,17 @@ export default function Step1({
           value={formData.subdomain}
           onChange={handleChange}
           required
+          rightAddon={subdomainFeedbackIcon}
         />
         <div className='px-4 py-2.5 h-[50px] border border-greyscale-700 rounded-lg bg-secondary-foreground'>
           <span className='text-md font-medium text-primary'>.hrline.com</span>
         </div>
       </div>
+      {subdomainStatus === 'taken' && (
+          <p className='text-sm text-red-600 -mt-2 ml-1'>This subdomain is already in use.</p>
+      )}
+
+
       <div className='flex items-center gap-2 mt-2 text-sm text-muted-foreground'>
         <Icon icon='infoCircle' width={16} height={16} />
         <span>
