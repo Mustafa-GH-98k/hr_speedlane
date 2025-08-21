@@ -2,10 +2,8 @@ import { ChangeEvent } from 'react';
 
 import { Input } from '@/components/ui/input';
 import RadioSelect from '@/components/ui/radio-select';
+import { roleOptions } from '@/lib/company-data';
 import { OnboardingFormData } from '@/views/onboarding';
-import { roleOptions } from '@/views/onboarding/constants';
-
-
 
 interface Step3Props {
   formData: OnboardingFormData;
