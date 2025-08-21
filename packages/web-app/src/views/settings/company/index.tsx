@@ -62,8 +62,8 @@ const CompanyProfilePage = () => {
         
         {isAdmin ? (
           <Button onClick={() => setIsModalOpen(true)}>
-            <Icon icon="edit" width={16} height={16} className="mr-2" />
-            Edit Details
+            <Icon icon="edit" width={16} height={16} className="sm:mr-2" />
+            <span className="hidden sm:inline">Edit Details</span>
           </Button>
         ) : (
           <TooltipProvider>
