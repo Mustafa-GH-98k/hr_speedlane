@@ -375,3 +375,13 @@ const createUserSession = async (
     },
   });
 };
+
+export const checkEmailAvailability = async (email: string) => {
+  const existingUser = await readPrisma.user.findUnique({
+    where: {
+      email: email,
+    },
+  });
+
+  return { data  : {available: !existingUser }};
+};
