@@ -3,8 +3,8 @@ import { ChangeEvent } from 'react';
 import { Input } from '@/components/ui/input';
 import RadioSelect from '@/components/ui/radio-select';
 
-import { industryOptions } from '../constants';
 import { OnboardingFormData } from '..';
+import { industryOptions } from '@/lib/company-data';
 
 interface Step2Props {
   formData: OnboardingFormData;

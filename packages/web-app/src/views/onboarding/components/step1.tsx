@@ -4,8 +4,8 @@ import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import RadioSelect from '@/components/ui/radio-select';
 
-import { sizeOptions } from '../constants';
 import { OnboardingFormData } from '..';
+import { sizeOptions } from '@/lib/company-data';
 
 interface Step1Props {
   formData: OnboardingFormData;
