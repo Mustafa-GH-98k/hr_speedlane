@@ -2,9 +2,9 @@ import { ChangeEvent } from 'react';
 
 import { Input } from '@/components/ui/input';
 import RadioSelect from '@/components/ui/radio-select';
+import { OnboardingFormData } from '@/views/onboarding';
+import { industryOptions } from '@/views/onboarding/constants';
 
-import { industryOptions } from '../constants';
-import { OnboardingFormData } from '..';
 
 interface Step2Props {
   formData: OnboardingFormData;

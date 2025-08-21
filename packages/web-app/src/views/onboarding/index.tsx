@@ -18,11 +18,8 @@ import {
   isResponseSuccessful,
 } from '@/lib/utils';
 
-import { OnboardingStepLayout } from './components/onboarding-step-layout';
-import Step1 from './components/step1';
-import Step2 from './components/step2';
-import Step3 from './components/step3';
-import Step4 from './components/step4';
+
+
 import {
   CompanyIndustry,
   CompanyNeed,
@@ -33,6 +30,12 @@ import {
 } from './constants';
 import { cleanOnboardingPayload, validateStep } from './utils';
 import { authApi } from '@/lib/api';
+import Step1 from '@/components/onboarding/step1';
+import Step2 from '@/components/onboarding/step2';
+import Step3 from '@/components/onboarding/step3';
+import Step4 from '@/components/onboarding/step4';
+import { OnboardingStepLayout } from '@/components/onboarding/onboarding-step-layout';
+
 
 export interface OnboardingFormData {
   companyName: string;
