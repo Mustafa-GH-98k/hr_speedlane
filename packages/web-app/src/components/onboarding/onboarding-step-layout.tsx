@@ -1,4 +1,4 @@
-import { StepIndicator } from '../../../components/step-indicator';
+import { StepIndicator } from "../step-indicator";
 
 interface OnboardingStepLayoutProps {
   step: number;

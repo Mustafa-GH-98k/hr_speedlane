@@ -18,11 +18,8 @@ import {
   isResponseSuccessful,
 } from '@/lib/utils';
 
-import { OnboardingStepLayout } from './components/onboarding-step-layout';
-import Step1 from './components/step1';
-import Step2 from './components/step2';
-import Step3 from './components/step3';
-import Step4 from './components/step4';
+
+
 import {
   CompanyIndustry,
   CompanyNeed,
@@ -33,6 +30,12 @@ import {
 } from './constants';
 import { cleanOnboardingPayload, validateStep } from './utils';
 import { authApi } from '@/lib/api';
+import Step1 from '@/components/onboarding/step1';
+import Step2 from '@/components/onboarding/step2';
+import Step3 from '@/components/onboarding/step3';
+import Step4 from '@/components/onboarding/step4';
+import { OnboardingStepLayout } from '@/components/onboarding/onboarding-step-layout';
+
 
 export interface OnboardingFormData {
   companyName: string;
@@ -45,6 +48,11 @@ export interface OnboardingFormData {
   companyOwnerRoleOther: string;
 }
 
+interface OnboardingSession {
+  formData: OnboardingFormData;
+  currentStep: number;
+}
+
 const Onboarding = () => {
   const router = useRouter();
 
@@ -52,9 +60,10 @@ const Onboarding = () => {
   // Lazy loading
   const [formData, setFormData] = useState<OnboardingFormData>(() => {
     try {
-      const savedData = getLocalStorage(ONBOARDING_STORAGE_KEY);
-      if (savedData) {
-        return JSON.parse(savedData);
+      const savedSession = getLocalStorage(ONBOARDING_STORAGE_KEY);
+      if (savedSession) {
+        const parsedData: OnboardingSession = JSON.parse(savedSession);
+        return parsedData.formData || { companyName: '', subdomain: '', size: '', industry: '', otherIndustry: '', selectedNeed: '', companyOwnerRole: '', companyOwnerRoleOther: '' };;
       }
     } catch (error) {
       console.error('Failed to parse onboarding data from localStorage', error);
@@ -71,7 +80,21 @@ const Onboarding = () => {
     };
   });
 
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState<number>(() => {
+    try {
+      const savedSession = getLocalStorage(ONBOARDING_STORAGE_KEY);
+      if (savedSession) {
+        const parsedData: OnboardingSession = JSON.parse(savedSession);
+  
+        return parsedData.currentStep || 1;
+      }
+    } catch (error) {
+
+    }
+    // Default to step 1
+    return 1;
+  });
+
   const [isStepValid, setIsStepValid] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -83,7 +106,11 @@ const Onboarding = () => {
 
   // form validation
   useEffect(() => {
-    setLocalStorage(ONBOARDING_STORAGE_KEY, JSON.stringify(formData));
+    const sessionToSave: OnboardingSession = {
+      formData,
+      currentStep,
+    };
+    setLocalStorage(ONBOARDING_STORAGE_KEY, JSON.stringify(sessionToSave));
     setIsStepValid(validateStep(formData, currentStep));
   }, [formData, currentStep]);
 

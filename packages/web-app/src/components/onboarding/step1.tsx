@@ -3,9 +3,10 @@ import { ChangeEvent } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import RadioSelect from '@/components/ui/radio-select';
+import { OnboardingFormData } from '@/views/onboarding';
+import { sizeOptions } from '@/views/onboarding/constants';
 
-import { sizeOptions } from '../constants';
-import { OnboardingFormData } from '..';
+
 
 interface Step1Props {
   formData: OnboardingFormData;
