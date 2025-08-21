@@ -23,11 +23,12 @@ import {
 import { FormError } from '@/components/ui/form-error';
 import { Input } from '@/components/ui/input';
 import { authApi } from '@/lib/api';
-import { sizeOptions } from '@/lib/company-data';
+import { industryOptions, sizeOptions } from '@/lib/company-data';
 import { API_URL } from '@/lib/constants';
 import {
   GENERIC_ERROR_MESSAGE,
   getErrorMessage,
+  getLabelFromValue,
   isResponseSuccessful,
 } from '@/lib/utils';
 
@@ -57,7 +58,7 @@ export const CompanyEditModal = ({
     industry:
       companyData.industry === 'OTHER'
         ? companyData.otherIndustry || ''
-        : companyData.industry,
+        :  getLabelFromValue(companyData.industry, industryOptions),
     size: companyData.size,
     subDomain: companyData.subDomain,
   });
