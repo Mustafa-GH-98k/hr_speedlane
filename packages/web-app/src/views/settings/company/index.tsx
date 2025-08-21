@@ -38,7 +38,13 @@ const CompanyProfilePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const swrKey = isLoggedIn ? `${API_URL}/company/user` : null;
-  const { data: response, error, isLoading } = useSWR<{ data: CompanyData }>(swrKey, authFetcher);
+  const { data: response, error, isLoading } = useSWR<{ data: CompanyData }>(swrKey, authFetcher ,
+    {
+      dedupingInterval: 60000 * 60, // Cache data for 60 minutes
+      revalidateOnFocus: false, // Disable revalidation on focus
+      revalidateOnReconnect: false, // Disable revalidation on reconnect
+    }
+  );
 
   // Determine user's permission
   const isAdmin = user?.role === 'ADMIN';
