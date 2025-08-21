@@ -1,26 +1,37 @@
 'use client';
 
 import React, { useState } from 'react';
-import axios from 'axios';
-import { useSWRConfig } from 'swr';
 import { toast } from 'sonner';
+import { useSWRConfig } from 'swr';
 
 import {
   AlertDialog,
+  AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
 } from '@/components/shadcn-ui/alert-dialog';
-import { Input } from '@/components/ui/input';
-import { API_URL } from '@/lib/constants';
-import { CompanyData } from '.';
 import { Button } from '@/components/shadcn-ui/button';
-import { GENERIC_ERROR_MESSAGE, getErrorMessage, isResponseSuccessful } from '@/lib/utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/shadcn-ui/select';
 import { FormError } from '@/components/ui/form-error';
+import { Input } from '@/components/ui/input';
 import { authApi } from '@/lib/api';
+import { sizeOptions } from '@/lib/company-data';
+import { API_URL } from '@/lib/constants';
+import {
+  GENERIC_ERROR_MESSAGE,
+  getErrorMessage,
+  isResponseSuccessful,
+} from '@/lib/utils';
+
+import { CompanyData } from '.';
 
 interface CompanyEditData {
   name: string;
@@ -35,18 +46,24 @@ interface CompanyEditModalProps {
   onClose: () => void;
 }
 
-export const CompanyEditModal = ({ companyData, isOpen, onClose }: CompanyEditModalProps) => {
+export const CompanyEditModal = ({
+  companyData,
+  isOpen,
+  onClose,
+}: CompanyEditModalProps) => {
   const { mutate } = useSWRConfig();
   const [formData, setFormData] = useState<CompanyEditData>({
     name: companyData.name,
-    industry: companyData.industry === "OTHER" ? companyData.otherIndustry || '' : companyData.industry,
+    industry:
+      companyData.industry === 'OTHER'
+        ? companyData.otherIndustry || ''
+        : companyData.industry,
     size: companyData.size,
     subDomain: companyData.subDomain,
   });
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  
   const swrKey = `${API_URL}/company/user`;
 
   const handleSave = async (e: React.FormEvent) => {
@@ -54,22 +71,25 @@ export const CompanyEditModal = ({ companyData, isOpen, onClose }: CompanyEditMo
     setIsSaving(true);
 
     const patchPayload = { ...formData };
-    
+
     // Optimistically update the local cache with the new data
     await mutate(
       swrKey,
       { data: { ...companyData, ...patchPayload } },
-      { revalidate: false }
+      { revalidate: false },
     );
 
     try {
       // Send the PATCH request to the backend with the company ID
-      const response = await authApi.patch(`${API_URL}/company/update/${companyData.id}`, patchPayload, {
-        withCredentials: true,
-      });
+      const response = await authApi.patch(
+        `${API_URL}/company/update/${companyData.id}`,
+        patchPayload,
+        {
+          withCredentials: true,
+        },
+      );
 
-      if(isResponseSuccessful(response)) {
-        
+      if (isResponseSuccessful(response)) {
         toast.success('Company details updated successfully!');
         onClose();
       } else {
@@ -79,7 +99,7 @@ export const CompanyEditModal = ({ companyData, isOpen, onClose }: CompanyEditMo
       setError(getErrorMessage(error));
       toast.error('Failed to update details. Your changes have been reverted.');
       // If the API call fails, revert the optimistic update by re-fetching
-      await mutate(swrKey); 
+      await mutate(swrKey);
     } finally {
       setIsSaving(false);
     }
@@ -87,6 +107,10 @@ export const CompanyEditModal = ({ companyData, isOpen, onClose }: CompanyEditMo
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSizeChange = (value: string) => {
+    setFormData((prev) => ({ ...prev, size: value }));
   };
 
   return (
@@ -98,30 +122,43 @@ export const CompanyEditModal = ({ companyData, isOpen, onClose }: CompanyEditMo
         <form onSubmit={handleSave}>
           <div className='py-4 flex flex-col gap-4'>
             <Input
-              label="Company Name"
-              name="name"
+              label='Company Name'
+              name='name'
               value={formData.name}
               onChange={handleChange}
               required
             />
             <Input
-              label="Industry"
-              name="industry"
+              label='Industry'
+              name='industry'
               value={formData.industry}
               onChange={handleChange}
               placeholder='Type "Other" to specify a different industry'
               required
             />
+
+            <div className='flex flex-col gap-2.5'>
+              <label className='text-md font-medium text-foreground'>
+                Company Size
+                <span className='text-red-500 text-md font-medium'>*</span>
+              </label>
+              <Select onValueChange={handleSizeChange} value={formData.size}>
+                <SelectTrigger>
+                  <SelectValue placeholder='Select a size' />
+                </SelectTrigger>
+                <SelectContent>
+                  {sizeOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             <Input
-              label="Company Size"
-              name="size"
-              value={formData.size}
-              onChange={handleChange}
-              required
-            />
-             <Input
-              label="Subdomain"
-              name="subDomain"
+              label='Subdomain'
+              name='subDomain'
               value={formData.subDomain}
               onChange={handleChange}
               required
@@ -129,18 +166,16 @@ export const CompanyEditModal = ({ companyData, isOpen, onClose }: CompanyEditMo
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={onClose}>Cancel</AlertDialogCancel>
-            <Button type="submit" disabled={isSaving}>
+            <Button type='submit' disabled={isSaving}>
               {isSaving ? 'Saving...' : 'Save Changes'}
             </Button>
-           
-
           </AlertDialogFooter>
           {/* FIXME : error makes the form clip through on small width screens */}
           {error && (
-          <div className='mt-4'>
-            <FormError error={error} />
-          </div>
-        )}
+            <div className='mt-4'>
+              <FormError error={error} />
+            </div>
+          )}
         </form>
       </AlertDialogContent>
     </AlertDialog>
