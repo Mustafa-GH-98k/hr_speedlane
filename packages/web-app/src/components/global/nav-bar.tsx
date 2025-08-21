@@ -113,7 +113,7 @@ const NavBar = () => {
   return (
     <header className='bg-background shadow-sm relative'>
       <div className='flex justify-end items-center py-4 px-9 lg:justify-between'>
-        <Link className='mr-auto' href={'/'}>
+        <Link className='mr-auto lg:hidden' href={'/'}>
         <Button
           variant={'ghost'}
           className='text-foreground p-0 mr-auto lg:hidden'
