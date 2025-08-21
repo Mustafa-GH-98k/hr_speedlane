@@ -1,4 +1,5 @@
 import {
+  checkSubdomain,
   getCompanyDetailsByUser,
   updateCompanyDetails,
 } from '@/controllers/companyController';
@@ -7,7 +8,7 @@ import {
   authRolesMiddleware,
 } from '@/middlewares/authMiddleware';
 import { validateData } from '@/middlewares/validateDataMiddleware';
-import { updateCompanyDetailsSchema } from '@/schemas/companySchema';
+import { checkSubdomainSchema, updateCompanyDetailsSchema } from '@/schemas/companySchema';
 import { UserRole } from '@prisma/client';
 import express from 'express';
 
@@ -24,5 +25,12 @@ router.patch(
   validateData(updateCompanyDetailsSchema),
   updateCompanyDetails,
 );
+
+router.get(
+  '/company/check-subdomain',
+  validateData(checkSubdomainSchema), 
+  checkSubdomain
+);
+
 
 export default router;

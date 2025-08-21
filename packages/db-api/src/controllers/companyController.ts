@@ -44,3 +44,19 @@ export const updateCompanyDetails = async (req: Request, res: Response) => {
     });
   }
 };
+
+export const checkSubdomain = async (req: Request, res: Response) => {
+  const { subdomain } = req.query;
+
+  try {
+    const response = await companyService.checkSubdomainAvailability(subdomain as string);
+    return handleSuccessResponse(res, response);
+  } catch (error) {
+    handleErrorResponse({
+      res,
+      error,
+      message: `Error checking subdomain: ${subdomain}`,
+      source: 'companyController.checkSubdomain',
+    });
+  }
+};
