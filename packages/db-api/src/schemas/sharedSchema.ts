@@ -16,11 +16,11 @@ export const IdSchemaAsNumberValidator = (fieldName: string) =>
     .int({ message: `${fieldName} must be an integer` })
     .positive({ message: `${fieldName} must be a positive number` });
 
-export const stringFieldValidator = (fieldName: string) =>
+export const stringFieldValidator = (fieldName: string , minLength: number = 1 , customMessage?: string) =>
   z
     .string({ required_error: `${fieldName} is required` })
     .trim()
-    .min(1, { message: `${fieldName} is required` });
+    .min(minLength, customMessage ?? { message: `${fieldName} is required` });
 
 export const dateValidator = (fieldName: string) =>
   z
@@ -29,11 +29,11 @@ export const dateValidator = (fieldName: string) =>
       message: `${fieldName} must be a valid date`,
     });
 
-export const optionalStringFieldValidator = (fieldName: string) =>
+export const optionalStringFieldValidator = (fieldName: string , minLength: number = 1 , customMessage?: string) =>
   z
     .string()
     .trim()
-    .min(1, { message: `${fieldName} is required` })
+    .min(minLength, customMessage ?? { message: `${fieldName} is required` })
     .optional();
 
 export const optionalStringFieldValidatorWithDefault = (
