@@ -160,6 +160,11 @@ const usersCompanyOwnerRoles = [
   },
 ];
 
+const usersUserCompanies = users.map((_, index) => ({
+  userId: index + 1,
+  companyId: index + 1 === 91 ? 2 : 1, //only user with id 91 is the owner of comapny 2 and belongs to it
+}));
+
 export const seedUsers = async () => {
   await writePrisma.$transaction(async (prisma: Prisma.TransactionClient) => {
     await Promise.all(
@@ -183,6 +188,13 @@ export const seedUsers = async () => {
 };
 
 const seedUserRelations = async () => {
+  usersUserCompanies.forEach(async (userUserCompany) => {
+    await writePrisma.userCompany.create({
+      data: {
+        ...userUserCompany,
+      },
+    });
+  });
   usersUserPasswords.forEach(async (userUserPassword) => {
     await writePrisma.userPassword.create({
       data: {

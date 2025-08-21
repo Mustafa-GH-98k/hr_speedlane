@@ -3,9 +3,8 @@ import { ChangeEvent } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import RadioSelect from '@/components/ui/radio-select';
+import { sizeOptions } from '@/lib/company-data';
 import { OnboardingFormData } from '@/views/onboarding';
-import { sizeOptions } from '@/views/onboarding/constants';
-
 
 
 interface Step1Props {

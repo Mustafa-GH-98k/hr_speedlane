@@ -1,8 +1,6 @@
 import RadioSelect from '@/components/ui/radio-select';
+import { needOptions } from '@/lib/company-data';
 import { OnboardingFormData } from '@/views/onboarding';
-import { needOptions } from '@/views/onboarding/constants';
-
-
 
 interface Step4Props {
   formData: OnboardingFormData;

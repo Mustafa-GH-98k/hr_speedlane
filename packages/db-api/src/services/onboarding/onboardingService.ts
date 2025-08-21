@@ -83,5 +83,13 @@ export const createOnboarding = async ({
     },
   });
 
+  //link user to company 
+  await writePrisma.userCompany.create({
+    data: {
+      userId,
+      companyId: company.id,
+    },
+  });
+
   return { message: 'Onboarding successful' };
 };

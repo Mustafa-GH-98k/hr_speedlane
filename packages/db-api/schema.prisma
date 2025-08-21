@@ -172,6 +172,7 @@ model User {
   createdTodoLists        TodoList[]       @relation("TodoListCreatedBy")
   assignedTodoLists       TodoList[]       @relation("TodoListAssignedTo")
   createdCalendarStatuses CalendarStatus[] @relation("CalendarStatusCreatedBy")
+  company UserCompany?
 
   @@index([locationId])
   @@index([reportsToId])
@@ -564,9 +565,22 @@ model Company {
   groups      Group[]
   companyOwnerRole CompanyOwnerRole?
   companyOwner CompanyOwner?
+  employees UserCompany[]
 
   @@index([deletedAt])
   @@schema("public")
+}
+
+model UserCompany {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique  
+  companyId Int
+  user      User     @relation(fields: [userId], references: [id])
+  company   Company  @relation(fields: [companyId], references: [id])
+
+  @@index([companyId])
+  @@schema("public")
+
 }
 
 model CompanyOwnerRole {
