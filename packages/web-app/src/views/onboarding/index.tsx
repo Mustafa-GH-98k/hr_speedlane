@@ -31,6 +31,9 @@ import Step3 from '@/components/onboarding/step3';
 import Step4 from '@/components/onboarding/step4';
 import { OnboardingStepLayout } from '@/components/onboarding/onboarding-step-layout';
 import { ONBOARDING_STORAGE_KEY, stepData } from './constants';
+import { useSubdomainAvailability } from '@/hooks/useSubdomainAvailability';
+import { Icon } from '@/components/ui/icon';
+import { Loader2 } from 'lucide-react';
 
 
 export interface OnboardingFormData {
@@ -98,6 +101,8 @@ const Onboarding = () => {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState('');
 
+  const subdomainStatus = useSubdomainAvailability(formData.subdomain);
+
   const currentStepData = stepData.find((d) => d.step === currentStep)!;
 
   // form validation
@@ -107,9 +112,19 @@ const Onboarding = () => {
       currentStep,
     };
     setLocalStorage(ONBOARDING_STORAGE_KEY, JSON.stringify(sessionToSave));
-    setIsStepValid(validateStep(formData, currentStep));
-  }, [formData, currentStep]);
+    setIsStepValid(validateStep(formData, currentStep , subdomainStatus));
+  }, [formData, currentStep , subdomainStatus]);
 
+
+  const renderSubdomainFeedback = () => {
+    switch (subdomainStatus) {
+      case 'checking': return <Loader2 className=' animate-spin text-muted-foreground' />;
+      case 'available': return <Icon icon='check' height={12} width={12} />
+      case 'taken': return <Icon icon='alertCircle' className='h-5 w-5' />;
+      default: return null;
+    }
+  };
+  
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -173,7 +188,8 @@ const Onboarding = () => {
       <form onSubmit={handleSubmit}>
         {/* Conditional Rendering of Step Content */}
         {currentStep === 1 &&
-          Step1({ formData, handleChange, handleRadioChange })}
+          Step1({ formData, handleChange, handleRadioChange , subdomainStatus: subdomainStatus, 
+          subdomainFeedbackIcon: renderSubdomainFeedback()})}
 
         {currentStep === 2 &&
           Step2({ formData, handleChange, handleRadioChange })}

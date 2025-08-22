@@ -223,3 +223,19 @@ export const registerWithEmail = async (req: Request, res: Response) => {
     });
   }
 };
+
+export const checkEmailAvailability = async (req: Request, res: Response) => {
+  const { email } = req.query;
+
+  try {
+    const response = await userAuthService.checkEmailAvailability(email as string);
+    return handleSuccessResponse(res, response);
+  } catch (error) {
+    handleErrorResponse({
+      res,
+      error,
+      message: `Error checking email: ${email}`,
+      source: 'authController.checkEmail',
+    });
+  }
+};

@@ -165,3 +165,13 @@ export const updateCompanyDetails = async ({
 
   return { data: updatedCompanyDTO };
 };
+
+export const checkSubdomainAvailability = async (subdomain: string) => {
+  const existingCompany = await readPrisma.company.findUnique({
+    where: {
+      subDomain: subdomain, 
+    },
+  });
+
+  return { data: { available: !existingCompany} };
+};

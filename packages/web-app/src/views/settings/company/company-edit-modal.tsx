@@ -33,6 +33,9 @@ import {
 } from '@/lib/utils';
 
 import { CompanyData } from '.';
+import { useSubdomainAvailability } from '@/hooks/useSubdomainAvailability';
+import { Icon } from '@/components/ui/icon';
+import { Loader2 } from 'lucide-react';
 
 interface CompanyEditData {
   name: string;
@@ -64,6 +67,8 @@ export const CompanyEditModal = ({
   });
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const subdomainStatus = useSubdomainAvailability(formData.subDomain, companyData.subDomain);
 
   const swrKey = `${API_URL}/company/user`;
 
@@ -114,6 +119,16 @@ export const CompanyEditModal = ({
     setFormData((prev) => ({ ...prev, size: value }));
   };
 
+  const renderSubdomainFeedback = () => {
+    if (formData.subDomain === companyData.subDomain) return <Icon icon='check' height={12} width={12} />; // Show checkmark for original
+    switch (subdomainStatus) {
+      case 'checking': return <Loader2 className=' animate-spin text-muted-foreground' />;
+      case 'available': return <Icon icon='check' height={12} width={12} />
+      case 'taken': return <Icon icon='alertCircle' className='h-5 w-5' />;
+      default: return null;
+    }
+  };
+  const isFormValid = subdomainStatus === 'available';
   return (
     <AlertDialog open={isOpen} onOpenChange={onClose}>
       <AlertDialogContent>
@@ -163,11 +178,15 @@ export const CompanyEditModal = ({
               value={formData.subDomain}
               onChange={handleChange}
               required
+              rightAddon={renderSubdomainFeedback()} 
             />
+            {subdomainStatus === 'taken' && (
+              <p className='text- text-red-600 -mt-2 ml-1'>This subdomain is already in use.</p>
+            )}
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={onClose}>Cancel</AlertDialogCancel>
-            <Button type='submit' disabled={isSaving}>
+            <Button type='submit' disabled={isSaving || !isFormValid}>
               {isSaving ? 'Saving...' : 'Save Changes'}
             </Button>
           </AlertDialogFooter>
