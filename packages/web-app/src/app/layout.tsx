@@ -1,4 +1,5 @@
 import { Manrope } from 'next/font/google';
+import { Suspense } from 'react';
 
 import AuthEventListener from '@/components/global/auth-event-listener';
 import { Toaster } from '@/components/shadcn-ui/sonner';
@@ -34,7 +35,9 @@ const RootLayout = ({ children }: Readonly<RootLayoutPropTypes>) => {
           <ThemeProvider>{children}</ThemeProvider>
         </AuthProvider>
         <Toaster />
-        <ToastController />
+        <Suspense fallback={null}>
+          <ToastController />
+        </Suspense>
       </body>
     </html>
   );
