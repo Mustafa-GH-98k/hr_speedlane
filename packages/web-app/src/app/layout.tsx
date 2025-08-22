@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/contexts/theme-context';
 import { cn } from '@/lib/utils';
 
 import '@/styles/globals.scss';
+import { Suspense } from 'react';
 
 const manrope = Manrope({
   weight: ['200', '300', '400', '500', '600', '700', '800'],
@@ -34,7 +35,9 @@ const RootLayout = ({ children }: Readonly<RootLayoutPropTypes>) => {
           <ThemeProvider>{children}</ThemeProvider>
         </AuthProvider>
         <Toaster />
-        <ToastController />
+        <Suspense fallback={null}>
+          <ToastController />
+        </Suspense>
       </body>
     </html>
   );
