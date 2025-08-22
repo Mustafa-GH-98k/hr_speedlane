@@ -1,10 +1,18 @@
 'use client';
 
+import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 
+import { OnboardingStepLayout } from '@/components/onboarding/onboarding-step-layout';
+import Step1 from '@/components/onboarding/step1';
+import Step2 from '@/components/onboarding/step2';
+import Step3 from '@/components/onboarding/step3';
+import Step4 from '@/components/onboarding/step4';
 import { Button } from '@/components/shadcn-ui/button';
 import { FormError } from '@/components/ui/form-error';
+import { Icon } from '@/components/ui/icon';
+import { useSubdomainAvailability } from '@/hooks/useSubdomainAvailability';
 import { authApi } from '@/lib/api';
 import {
   CompanyIndustry,
@@ -24,17 +32,8 @@ import {
   isResponseSuccessful,
 } from '@/lib/utils';
 
-import { cleanOnboardingPayload, validateStep } from './utils';
-import Step1 from '@/components/onboarding/step1';
-import Step2 from '@/components/onboarding/step2';
-import Step3 from '@/components/onboarding/step3';
-import Step4 from '@/components/onboarding/step4';
-import { OnboardingStepLayout } from '@/components/onboarding/onboarding-step-layout';
 import { ONBOARDING_STORAGE_KEY, stepData } from './constants';
-import { useSubdomainAvailability } from '@/hooks/useSubdomainAvailability';
-import { Icon } from '@/components/ui/icon';
-import { Loader2 } from 'lucide-react';
-
+import { cleanOnboardingPayload, validateStep } from './utils';
 
 export interface OnboardingFormData {
   companyName: string;
@@ -62,7 +61,18 @@ const Onboarding = () => {
       const savedSession = getLocalStorage(ONBOARDING_STORAGE_KEY);
       if (savedSession) {
         const parsedData: OnboardingSession = JSON.parse(savedSession);
-        return parsedData.formData || { companyName: '', subdomain: '', size: '', industry: '', otherIndustry: '', selectedNeed: '', companyOwnerRole: '', companyOwnerRoleOther: '' };;
+        return (
+          parsedData.formData || {
+            companyName: '',
+            subdomain: '',
+            size: '',
+            industry: '',
+            otherIndustry: '',
+            selectedNeed: '',
+            companyOwnerRole: '',
+            companyOwnerRoleOther: '',
+          }
+        );
       }
     } catch (error) {
       console.error('Failed to parse onboarding data from localStorage', error);
@@ -84,12 +94,10 @@ const Onboarding = () => {
       const savedSession = getLocalStorage(ONBOARDING_STORAGE_KEY);
       if (savedSession) {
         const parsedData: OnboardingSession = JSON.parse(savedSession);
-  
+
         return parsedData.currentStep || 1;
       }
-    } catch (error) {
-
-    }
+    } catch (error) {}
     // Default to step 1
     return 1;
   });
@@ -112,19 +120,22 @@ const Onboarding = () => {
       currentStep,
     };
     setLocalStorage(ONBOARDING_STORAGE_KEY, JSON.stringify(sessionToSave));
-    setIsStepValid(validateStep(formData, currentStep , subdomainStatus));
-  }, [formData, currentStep , subdomainStatus]);
-
+    setIsStepValid(validateStep(formData, currentStep, subdomainStatus));
+  }, [formData, currentStep, subdomainStatus]);
 
   const renderSubdomainFeedback = () => {
     switch (subdomainStatus) {
-      case 'checking': return <Loader2 className=' animate-spin text-muted-foreground' />;
-      case 'available': return <Icon icon='check' height={12} width={12} />
-      case 'taken': return <Icon icon='alertCircle' className='h-5 w-5' />;
-      default: return null;
+      case 'checking':
+        return <Loader2 className=' animate-spin text-muted-foreground' />;
+      case 'available':
+        return <Icon icon='check' height={12} width={12} />;
+      case 'taken':
+        return <Icon icon='alertCircle' className='h-5 w-5' />;
+      default:
+        return null;
     }
   };
-  
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -188,8 +199,13 @@ const Onboarding = () => {
       <form onSubmit={handleSubmit}>
         {/* Conditional Rendering of Step Content */}
         {currentStep === 1 &&
-          Step1({ formData, handleChange, handleRadioChange , subdomainStatus: subdomainStatus, 
-          subdomainFeedbackIcon: renderSubdomainFeedback()})}
+          Step1({
+            formData,
+            handleChange,
+            handleRadioChange,
+            subdomainStatus: subdomainStatus,
+            subdomainFeedbackIcon: renderSubdomainFeedback(),
+          })}
 
         {currentStep === 2 &&
           Step2({ formData, handleChange, handleRadioChange })}

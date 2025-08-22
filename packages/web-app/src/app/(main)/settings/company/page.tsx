@@ -1,6 +1,6 @@
-import CompanyProfile from '@/views/settings/company';
 import React from 'react';
 
+import CompanyProfile from '@/views/settings/company';
 
 const Page = () => {
   return <CompanyProfile />;

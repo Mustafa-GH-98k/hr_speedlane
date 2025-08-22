@@ -19,14 +19,17 @@ import {
   validatePassportUserMiddleware as validatePassportUserMiddleware,
 } from '@/middlewares/passportMiddleware';
 import { validateData } from '@/middlewares/validateDataMiddleware';
-import { checkEmailSchema, registerWithEmailUserSchema } from '@/schemas/authSchema';
+import {
+  checkEmailSchema,
+  registerWithEmailUserSchema,
+} from '@/schemas/authSchema';
 
 const router = express.Router();
 
 router.get(
   '/auth/check-email',
   validateData(checkEmailSchema),
-  checkEmailAvailability
+  checkEmailAvailability,
 );
 
 router.post(

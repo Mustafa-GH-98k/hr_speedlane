@@ -1,10 +1,10 @@
-import axios from "axios";
-import { API_URL } from "./constants";
-import router from "next/router";
+import axios from 'axios';
+
+import { API_URL } from './constants';
 
 export const authApi = axios.create({
-  baseURL: API_URL, 
-  withCredentials: true, 
+  baseURL: API_URL,
+  withCredentials: true,
 });
 
 // promise singleton
@@ -21,9 +21,10 @@ authApi.interceptors.response.use(
       originalRequest._retry = true;
 
       if (!refreshTokenPromise) {
-        refreshTokenPromise = axios.get(`${API_URL}/refresh-token` , {
-          withCredentials: true
-        }) 
+        refreshTokenPromise = axios
+          .get(`${API_URL}/refresh-token`, {
+            withCredentials: true,
+          })
           .finally(() => {
             // IMPORTANT: Reset the promise holder when the refresh is complete.
             refreshTokenPromise = null;
@@ -32,7 +33,7 @@ authApi.interceptors.response.use(
 
       try {
         // Call refresh token endpoint
-        console.log("Refreshing token...");
+        console.log('Refreshing token...');
         await refreshTokenPromise;
 
         // Retry the original request if successful
@@ -40,19 +41,18 @@ authApi.interceptors.response.use(
       } catch (refreshError) {
         console.error('Unable to refresh token. Logging out.');
 
-        // Redirect to login 
+        // Redirect to login
         window.dispatchEvent(new Event('logout'));
-        
+
         return Promise.reject(refreshError);
       }
     }
 
     // For any other error just pass it along
     return Promise.reject(error);
-  }
+  },
 );
 
 export const publicApi = axios.create({
-    baseURL: API_URL,
-  });
-
+  baseURL: API_URL,
+});

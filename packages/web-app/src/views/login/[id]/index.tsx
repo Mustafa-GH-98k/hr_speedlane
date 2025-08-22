@@ -1,14 +1,13 @@
 'use client';
 
-import axios from 'axios';
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 
 import { useAuth } from '@/contexts/auth-context';
+import { authApi } from '@/lib/api';
 import { API_URL } from '@/lib/constants';
 import { setCookie } from '@/lib/cookie-utils';
 import { isResponseSuccessful } from '@/lib/utils';
-import { authApi } from '@/lib/api';
 
 type LoginByIdParams = {
   id: string;

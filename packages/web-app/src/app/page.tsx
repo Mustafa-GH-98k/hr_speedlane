@@ -1,6 +1,5 @@
 'use client';
 
-import axios from 'axios';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React from 'react';
@@ -8,12 +7,12 @@ import React from 'react';
 import NavBar from '@/components/global/nav-bar';
 import LogoutButton from '@/components/shared/logout-button';
 import { useAuth } from '@/contexts/auth-context';
+import { authApi } from '@/lib/api';
 import { API_URL } from '@/lib/constants';
 import { clearCookie } from '@/lib/cookie-utils';
 import { clearLocalStorage } from '@/lib/localstorage-helpers';
 import useStore from '@/lib/store';
 import { isResponseSuccessful } from '@/lib/utils';
-import { authApi } from '@/lib/api';
 
 const Home = () => {
   const router = useRouter();

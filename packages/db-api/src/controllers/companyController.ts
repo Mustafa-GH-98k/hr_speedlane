@@ -49,7 +49,9 @@ export const checkSubdomain = async (req: Request, res: Response) => {
   const { subdomain } = req.query;
 
   try {
-    const response = await companyService.checkSubdomainAvailability(subdomain as string);
+    const response = await companyService.checkSubdomainAvailability(
+      subdomain as string,
+    );
     return handleSuccessResponse(res, response);
   } catch (error) {
     handleErrorResponse({

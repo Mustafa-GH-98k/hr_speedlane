@@ -126,7 +126,7 @@ const registerAndLinkNewUser = async (
       userId: newUser.id,
       companyId: 1, //! default company
     },
-  })
+  });
 
   return { id: newUser.id, role: newUser.role };
 };

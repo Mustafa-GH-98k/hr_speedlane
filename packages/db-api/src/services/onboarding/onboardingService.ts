@@ -83,7 +83,7 @@ export const createOnboarding = async ({
     },
   });
 
-  //link user to company 
+  //link user to company
   await writePrisma.userCompany.create({
     data: {
       userId,

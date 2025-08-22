@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 import { useAuth } from '@/contexts/auth-context';
 import { clearCookie } from '@/lib/cookie-utils';
 import useStore from '@/lib/store';
 
-const AuthEventListener = ()=> {
+const AuthEventListener = () => {
   const { setIsLoggedIn } = useAuth();
   const { clearUser } = useStore();
   const router = useRouter();
@@ -26,7 +26,7 @@ const AuthEventListener = ()=> {
       clearCookie('email');
       clearCookie('loggedIn');
 
-      //commented these out as frontend doesnt have access to them 
+      //commented these out as frontend doesnt have access to them
       // clearCookie('session');
       // clearCookie('refreshToken');
 
@@ -45,6 +45,6 @@ const AuthEventListener = ()=> {
 
   // Render nothing
   return null;
-}
+};
 
 export default AuthEventListener;

@@ -1,12 +1,21 @@
+import { SubdomainStatus } from '@/hooks/useSubdomainAvailability';
 import { CompanyIndustry, CompanyRole } from '@/lib/company-data';
 
 import { OnboardingFormData } from '.';
-import { SubdomainStatus } from '@/hooks/useSubdomainAvailability';
 
-export function validateStep(formData: OnboardingFormData, step: number , subdomainStatus: SubdomainStatus) {
+export function validateStep(
+  formData: OnboardingFormData,
+  step: number,
+  subdomainStatus: SubdomainStatus,
+) {
   switch (step) {
     case 1:
-      return !!formData.companyName && !!formData.subdomain && !!formData.size && subdomainStatus === 'available';;
+      return (
+        !!formData.companyName &&
+        !!formData.subdomain &&
+        !!formData.size &&
+        subdomainStatus === 'available'
+      );
     case 2:
       return formData.industry === 'OTHER'
         ? !!formData.otherIndustry

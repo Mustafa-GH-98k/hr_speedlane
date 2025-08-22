@@ -1,6 +1,6 @@
 'use client';
 
-import axios from 'axios';
+import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -12,18 +12,16 @@ import { ThemeToggleButton } from '@/components/theme-toggle-button';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/auth-context';
+import { useEmailAvailability } from '@/hooks/useEmailAvailability';
 import { usePasswordValidation } from '@/hooks/usePasswordValidation';
+import { authApi } from '@/lib/api';
 import { API_URL } from '@/lib/constants';
 import { setCookie } from '@/lib/cookie-utils';
-import { isValidEmail } from '@/lib/email-helper';
 import {
   GENERIC_ERROR_MESSAGE,
   getErrorMessage,
   isResponseSuccessful,
 } from '@/lib/utils';
-import { authApi } from '@/lib/api';
-import { useEmailAvailability } from '@/hooks/useEmailAvailability';
-import { Loader2 } from 'lucide-react';
 
 const Register = () => {
   const router = useRouter();
@@ -100,13 +98,18 @@ const Register = () => {
 
   const renderEmailFeedback = () => {
     if (!email) return null; // Don't show anything for an empty field
-    
+
     switch (emailStatus) {
-      case 'checking': return <Loader2 className=' animate-spin text-muted-foreground' />;
-      case 'available': return <Icon icon='check' height={12} width={12} />
-      case 'taken': return <Icon icon='alertCircle' className='h-5 w-5' />;
-      case 'invalid_format': return <Icon icon='alertCircle' className='h-5 w-5' />;
-      default: return null;
+      case 'checking':
+        return <Loader2 className=' animate-spin text-muted-foreground' />;
+      case 'available':
+        return <Icon icon='check' height={12} width={12} />;
+      case 'taken':
+        return <Icon icon='alertCircle' className='h-5 w-5' />;
+      case 'invalid_format':
+        return <Icon icon='alertCircle' className='h-5 w-5' />;
+      default:
+        return null;
     }
   };
 
@@ -184,17 +187,19 @@ const Register = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    rightAddon={
-                      renderEmailFeedback()
-                    }
+                    rightAddon={renderEmailFeedback()}
                     inputWrapperClassName='[&_input]:border [&_input]:border-transparent [&_input:focus]:border-blue-500'
                   />
-                   {emailStatus === 'taken' && (
-                  <p className='text-sm text-red-600 mt-1 ml-1'>This email is already registered.</p>
-              )}
-              {emailStatus === 'invalid_format' && email.length > 0 && (
-                  <p className='text-sm text-red-600 mt-1 ml-1'>Please enter a valid email address.</p>
-              )}
+                  {emailStatus === 'taken' && (
+                    <p className='text-sm text-red-600 mt-1 ml-1'>
+                      This email is already registered.
+                    </p>
+                  )}
+                  {emailStatus === 'invalid_format' && email.length > 0 && (
+                    <p className='text-sm text-red-600 mt-1 ml-1'>
+                      Please enter a valid email address.
+                    </p>
+                  )}
                   <Input
                     id='password'
                     type='password'

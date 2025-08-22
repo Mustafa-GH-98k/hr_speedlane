@@ -1,14 +1,20 @@
 'use client';
 
-import { API_URL } from "@/lib/constants";
-import { isValidEmail } from "@/lib/email-helper";
-import axios from "axios";
-import { useState, useEffect } from "react";
-import { useDebounce } from "./useDebounce";
-import { authApi, publicApi } from "@/lib/api";
+import { useEffect, useState } from 'react';
 
+import { publicApi } from '@/lib/api';
+import { API_URL } from '@/lib/constants';
+import { isValidEmail } from '@/lib/email-helper';
 
-export type EmailStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid_format' | 'error';
+import { useDebounce } from './useDebounce';
+
+export type EmailStatus =
+  | 'idle'
+  | 'checking'
+  | 'available'
+  | 'taken'
+  | 'invalid_format'
+  | 'error';
 
 export function useEmailAvailability(email: string): EmailStatus {
   const [status, setStatus] = useState<EmailStatus>('idle');
@@ -25,7 +31,7 @@ export function useEmailAvailability(email: string): EmailStatus {
         setStatus('invalid_format');
         return;
       }
-      
+
       // 2. if the format is valid, check the backend
       setStatus('checking');
       try {
@@ -34,8 +40,8 @@ export function useEmailAvailability(email: string): EmailStatus {
         });
         setStatus(response.data.data.available ? 'available' : 'taken');
       } catch (error) {
-        console.error("Email check failed:", error);
-        setStatus('error'); 
+        console.error('Email check failed:', error);
+        setStatus('error');
       }
     };
 

@@ -3,10 +3,9 @@ import { ChangeEvent, ReactNode } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import RadioSelect from '@/components/ui/radio-select';
+import { SubdomainStatus } from '@/hooks/useSubdomainAvailability';
 import { sizeOptions } from '@/lib/company-data';
 import { OnboardingFormData } from '@/views/onboarding';
-import { SubdomainStatus } from '@/hooks/useSubdomainAvailability';
-
 
 interface Step1Props {
   formData: OnboardingFormData;
@@ -14,7 +13,7 @@ interface Step1Props {
   handleRadioChange: (
     name: keyof OnboardingFormData,
   ) => (value: string) => void;
-  subdomainStatus: SubdomainStatus; 
+  subdomainStatus: SubdomainStatus;
   subdomainFeedbackIcon: ReactNode;
 }
 export default function Step1({
@@ -52,9 +51,10 @@ export default function Step1({
         </div>
       </div>
       {subdomainStatus === 'taken' && (
-          <p className='text-sm text-red-600 -mt-2 ml-1'>This subdomain is already in use.</p>
+        <p className='text-sm text-red-600 -mt-2 ml-1'>
+          This subdomain is already in use.
+        </p>
       )}
-
 
       <div className='flex items-center gap-2 mt-2 text-sm text-muted-foreground'>
         <Icon icon='infoCircle' width={16} height={16} />

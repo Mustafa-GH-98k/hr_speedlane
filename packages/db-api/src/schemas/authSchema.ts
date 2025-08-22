@@ -30,7 +30,6 @@ export const registerWithEmailUserSchema = z.object({
   }),
 });
 
-
 export const checkEmailSchema = z.object({
   query: z.object({
     email: emailFieldValidator('email'),

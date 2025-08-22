@@ -383,5 +383,5 @@ export const checkEmailAvailability = async (email: string) => {
     },
   });
 
-  return { data  : {available: !existingUser }};
+  return { data: { available: !existingUser } };
 };

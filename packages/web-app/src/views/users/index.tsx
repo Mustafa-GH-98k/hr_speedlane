@@ -1,6 +1,5 @@
 'use client';
 
-import axios from 'axios';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useMemo } from 'react';
@@ -13,9 +12,9 @@ import {
   AvatarImage,
 } from '@/components/shadcn-ui/avatar';
 import { DataTable } from '@/components/ui/data-table';
-import { API_URL } from '@/lib/constants';
-import { capitalize, authFetcher, getInitials } from '@/lib/utils';
 import { authApi } from '@/lib/api';
+import { API_URL } from '@/lib/constants';
+import { authFetcher, capitalize, getInitials } from '@/lib/utils';
 
 export type User = {
   id: number;

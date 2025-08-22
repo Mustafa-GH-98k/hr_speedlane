@@ -21,6 +21,10 @@ export const updateCompanyDetailsSchema = z.object({
 
 export const checkSubdomainSchema = z.object({
   query: z.object({
-    subdomain: stringFieldValidator('subdomain' , 3 , 'Subdomain must be at least 3 characters long'),
+    subdomain: stringFieldValidator(
+      'subdomain',
+      3,
+      'Subdomain must be at least 3 characters long',
+    ),
   }),
 });

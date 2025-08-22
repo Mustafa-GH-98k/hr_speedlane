@@ -1,6 +1,5 @@
 'use client';
 
-import axios from 'axios';
 import Image from 'next/image';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
@@ -10,6 +9,7 @@ import { Button } from '@/components/shadcn-ui/button';
 import { ThemeToggleButton } from '@/components/theme-toggle-button';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
+import { publicApi } from '@/lib/api';
 import { API_URL } from '@/lib/constants';
 import { isValidEmail } from '@/lib/email-helper';
 import {
@@ -17,7 +17,6 @@ import {
   getErrorMessage,
   isResponseSuccessful,
 } from '@/lib/utils';
-import { publicApi } from '@/lib/api';
 
 const Login = () => {
   const [email, setEmail] = useState('');

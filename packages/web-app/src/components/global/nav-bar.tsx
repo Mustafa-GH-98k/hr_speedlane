@@ -16,7 +16,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { API_URL, navbarItems } from '@/lib/constants';
 import { clearCookie } from '@/lib/cookie-utils';
 import useStore from '@/lib/store';
-import { cn, authFetcher, getInitials } from '@/lib/utils';
+import { authFetcher, cn, getInitials } from '@/lib/utils';
 
 import { ThemeToggleButton } from '../theme-toggle-button';
 import { Icon } from '../ui/icon';
@@ -114,15 +114,15 @@ const NavBar = () => {
     <header className='bg-background shadow-sm relative'>
       <div className='flex justify-end items-center py-4 px-9 lg:justify-between'>
         <Link className='mr-auto lg:hidden' href={'/'}>
-        <Button
-          variant={'ghost'}
-          className='text-foreground p-0 mr-auto lg:hidden'
-          onClick={() => {
-            // alert('Left Nav clicked');
-          }}
-        >
-          <Icon icon='exportMenu' />
-        </Button>
+          <Button
+            variant={'ghost'}
+            className='text-foreground p-0 mr-auto lg:hidden'
+            onClick={() => {
+              // alert('Left Nav clicked');
+            }}
+          >
+            <Icon icon='exportMenu' />
+          </Button>
         </Link>
         <div className='hidden items-center gap-9 lg:flex'>
           <Link
@@ -205,29 +205,29 @@ const NavBar = () => {
             <Icon icon='mail' />
           </Button>
           <Link className='' href={'/settings/company'}>
-          <Button
-            onClick={() => {
-              setProfileActionsOpen((value) => !value);
-              setSelected(-1);
-            }}
-            variant={'ghost'}
-            className='flex items-center gap-2 cursor-pointer p-0 '
-          >
-            <Avatar className='h-8 w-8'>
-              <AvatarImage
-                src='https://example.com/user-image.jpg'
-                alt='User Name'
-              />
-              <AvatarFallback>
-                {getInitials(me?.firstName, me?.lastName)}
-              </AvatarFallback>
-            </Avatar>
+            <Button
+              onClick={() => {
+                setProfileActionsOpen((value) => !value);
+                setSelected(-1);
+              }}
+              variant={'ghost'}
+              className='flex items-center gap-2 cursor-pointer p-0 '
+            >
+              <Avatar className='h-8 w-8'>
+                <AvatarImage
+                  src='https://example.com/user-image.jpg'
+                  alt='User Name'
+                />
+                <AvatarFallback>
+                  {getInitials(me?.firstName, me?.lastName)}
+                </AvatarFallback>
+              </Avatar>
 
-            <Icon
-              icon='chevronDown'
-              className={`${isProfileActionsOpen ? 'rotate-180' : ''}`}
-            />
-          </Button>
+              <Icon
+                icon='chevronDown'
+                className={`${isProfileActionsOpen ? 'rotate-180' : ''}`}
+              />
+            </Button>
           </Link>
         </div>
       </div>
