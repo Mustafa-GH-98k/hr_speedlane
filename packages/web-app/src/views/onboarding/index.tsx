@@ -97,7 +97,7 @@ const Onboarding = () => {
 
         return parsedData.currentStep || 1;
       }
-    } catch (error) {}
+    } catch (_error) {}
     // Default to step 1
     return 1;
   });
