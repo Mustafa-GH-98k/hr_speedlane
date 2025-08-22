@@ -1,4 +1,5 @@
 import { Manrope } from 'next/font/google';
+import { Suspense } from 'react';
 
 import AuthEventListener from '@/components/global/auth-event-listener';
 import { Toaster } from '@/components/shadcn-ui/sonner';
@@ -8,7 +9,6 @@ import { ThemeProvider } from '@/contexts/theme-context';
 import { cn } from '@/lib/utils';
 
 import '@/styles/globals.scss';
-import { Suspense } from 'react';
 
 const manrope = Manrope({
   weight: ['200', '300', '400', '500', '600', '700', '800'],
