@@ -22,6 +22,8 @@ import {
   isResponseSuccessful,
 } from '@/lib/utils';
 import { authApi } from '@/lib/api';
+import { useEmailAvailability } from '@/hooks/useEmailAvailability';
+import { Loader2 } from 'lucide-react';
 
 const Register = () => {
   const router = useRouter();
@@ -39,15 +41,17 @@ const Register = () => {
   const [message, setMessage] = useState('');
   const [apiError, setApiError] = useState<string | null>(null);
 
-  const [isEmailValid, setIsEmailValid] = useState(true);
+  const emailStatus = useEmailAvailability(email);
 
-  useEffect(() => {
-    if (isValidEmail(email)) {
-      setIsEmailValid(false);
-    } else {
-      setIsEmailValid(true);
-    }
-  }, [email]);
+  // const [isEmailValid, setIsEmailValid] = useState(true);
+
+  // useEffect(() => {
+  //   if (isValidEmail(email)) {
+  //     setIsEmailValid(false);
+  //   } else {
+  //     setIsEmailValid(true);
+  //   }
+  // }, [email]);
 
   useEffect(() => {
     //TODO check if it's best practice / ux / performance to dynamically update password errors in useEffect instead of on every register attempt
@@ -93,6 +97,20 @@ const Register = () => {
       setApiError(getErrorMessage(error));
     }
   };
+
+  const renderEmailFeedback = () => {
+    if (!email) return null; // Don't show anything for an empty field
+    
+    switch (emailStatus) {
+      case 'checking': return <Loader2 className=' animate-spin text-muted-foreground' />;
+      case 'available': return <Icon icon='check' height={12} width={12} />
+      case 'taken': return <Icon icon='alertCircle' className='h-5 w-5' />;
+      case 'invalid_format': return <Icon icon='alertCircle' className='h-5 w-5' />;
+      default: return null;
+    }
+  };
+
+  const isFormInvalid = emailStatus !== 'available' || !isPasswordValid;
 
   return (
     <div className='container relative min-w-full'>
@@ -167,12 +185,16 @@ const Register = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     required
                     rightAddon={
-                      !isEmailValid ? (
-                        <Icon icon='check' height={12} width={12} />
-                      ) : null
+                      renderEmailFeedback()
                     }
                     inputWrapperClassName='[&_input]:border [&_input]:border-transparent [&_input:focus]:border-blue-500'
                   />
+                   {emailStatus === 'taken' && (
+                  <p className='text-sm text-red-600 mt-1 ml-1'>This email is already registered.</p>
+              )}
+              {emailStatus === 'invalid_format' && email.length > 0 && (
+                  <p className='text-sm text-red-600 mt-1 ml-1'>Please enter a valid email address.</p>
+              )}
                   <Input
                     id='password'
                     type='password'
@@ -188,7 +210,7 @@ const Register = () => {
                     type='submit'
                     variant='secondary'
                     size='lg'
-                    disabled={isEmailValid || !isPasswordValid}
+                    disabled={isFormInvalid}
                   >
                     Register
                   </Button>
