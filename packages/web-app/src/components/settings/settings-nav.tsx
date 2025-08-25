@@ -25,6 +25,7 @@ export const SettingsNav = ({ tabs, activeTab }: SettingsNavProps) => {
         <Button
           variant={activeTab === tab.key ? 'secondary' : 'ghost'}
           className={cn(
+            activeTab === tab.key && 'bg-secondary-foreground',
             'w-full justify-start text-foreground',
             isMobile && 'w-auto flex-shrink-0 px-4',
           )}
