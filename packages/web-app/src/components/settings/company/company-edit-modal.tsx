@@ -35,7 +35,7 @@ import {
   isResponseSuccessful,
 } from '@/lib/utils';
 
-import { CompanyData } from '.';
+import { CompanyData } from '../../../views/settings/company';
 
 interface CompanyEditData {
   name: string;

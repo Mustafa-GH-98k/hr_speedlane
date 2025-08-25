@@ -4,6 +4,7 @@ import ArrowRightCircle from './arrow-right-circle.svg';
 import Auth0 from './auth0-logo.svg';
 import Avatar from './avatar.svg';
 import Bell from './bell.svg';
+import Briefcase from './briefcase.svg';
 import Calendar from './calendar.svg';
 import ChartBar from './chart-bar.svg';
 import Chat from './chat.svg';
@@ -100,6 +101,7 @@ const icons = {
   google: Google,
   auth0: Auth0,
   infoCircle: InfoCircle,
+  briefcase: Briefcase,
 };
 
 export type IconName = keyof typeof icons;
