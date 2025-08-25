@@ -10,6 +10,7 @@ const settingsTabs: { key: string; label: string; icon: IconName; path: string }
   { key: 'company-info', label: 'Company Info', icon: 'company', path: '/settings' },
   { key: 'offices', label: 'Offices', icon: 'briefcase', path: '/settings/offices' },
   { key: 'department', label: 'Departments', icon: 'users', path: '/settings/department' },
+  { key: 'work-schedule', label: 'Work Schedules', icon: 'calendar', path: '/settings/work-schedule' },
   // ... add other tabs
 ];
 
