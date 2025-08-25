@@ -8,7 +8,7 @@ import { SettingsNav } from './settings-nav';
 // We define the tabs here, so the layout knows about all possible settings pages.
 const settingsTabs: { key: string; label: string; icon: IconName; path: string }[] = [
   { key: 'company-info', label: 'Company Info', icon: 'company', path: '/settings' },
-  { key: 'offices', label: 'Offices', icon: 'admin', path: '/settings/offices' },
+  { key: 'offices', label: 'Offices', icon: 'briefcase', path: '/settings/offices' },
   { key: 'department', label: 'Department', icon: 'users', path: '/settings/department' },
   // ... add other tabs
 ];
