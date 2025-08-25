@@ -26,6 +26,7 @@ export interface CompanyData {
   companyOwnerFirstName: string;
   companyOwnerLastName: string;
   companyOwnerRole: string;
+  otherCompanyOwnerRole?: string;
 }
 
 interface CompanyInfoTabProps {
@@ -35,6 +36,7 @@ interface CompanyInfoTabProps {
 
 export const CompanyInfoTabContent = ({ companyData, isAdmin }: CompanyInfoTabProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const ownerRoleLabel = getLabelFromValue(companyData.companyOwnerRole, roleOptions);
 
   return (
     // The component now renders a fragment, the settings parent will provide the layout
@@ -101,7 +103,7 @@ export const CompanyInfoTabContent = ({ companyData, isAdmin }: CompanyInfoTabPr
               {companyData.companyOwnerLastName}
               <span className='text-muted-foreground font-normal'>
                 {' '}
-                ({getLabelFromValue(companyData.companyOwnerRole, roleOptions)})
+                ({companyData.companyOwnerRole === "OTHER" ? companyData.otherCompanyOwnerRole || 'Company Owner Role': ownerRoleLabel})
               </span>
             </p>
           </div>
