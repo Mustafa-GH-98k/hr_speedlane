@@ -9,7 +9,7 @@ import { SettingsNav } from './settings-nav';
 const settingsTabs: { key: string; label: string; icon: IconName; path: string }[] = [
   { key: 'company-info', label: 'Company Info', icon: 'company', path: '/settings' },
   { key: 'offices', label: 'Offices', icon: 'briefcase', path: '/settings/offices' },
-  { key: 'department', label: 'Department', icon: 'users', path: '/settings/department' },
+  { key: 'department', label: 'Departments', icon: 'users', path: '/settings/department' },
   // ... add other tabs
 ];
 
@@ -26,7 +26,7 @@ export default function SettingsLayout({
 
 
   return (
-    <div className='space-y-6'>
+    <div className='p-4 sm:p-6 lg:p-8 space-y-6'>
       <div>
         <h1 className='text-2xl lg:text-3xl font-bold text-foreground'>Settings</h1>
         <p className='text-muted-foreground'>Manage your dashboard here</p>
