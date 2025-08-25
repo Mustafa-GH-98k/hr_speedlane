@@ -1,13 +1,13 @@
-
 'use client';
 
 import React from 'react';
 import useSWR from 'swr';
 
 import { useAuth } from '@/contexts/auth-context';
-import useStore from '@/lib/store';
 import { API_URL } from '@/lib/constants';
+import useStore from '@/lib/store';
 import { authFetcher } from '@/lib/utils';
+
 import { CompanyInfoTabContent } from '../../../components/settings/company/company-info-tab';
 
 export interface CompanyData {
@@ -26,7 +26,7 @@ const CompanyInfoPage = () => {
   //TODO check if it's best practice to check if user is logged in here along with relying on middleware
   const { isLoggedIn } = useAuth();
   const { user } = useStore();
-  
+
   const swrKey = isLoggedIn ? `${API_URL}/company/user` : null;
   const {
     data: response,

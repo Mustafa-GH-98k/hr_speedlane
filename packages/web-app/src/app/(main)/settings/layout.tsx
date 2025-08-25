@@ -1,6 +1,6 @@
+import SettingsLayout from '@/components/settings/settings-layout';
 
 import '@/styles/globals.scss';
-import SettingsLayout from '@/components/settings/settings-layout';
 
 type RootLayoutPropTypes = {
   children: React.ReactNode;

@@ -1,10 +1,11 @@
 'use client';
 
+import Link from 'next/link';
+
+import { IconName } from '@/assets/icons';
 import { Button } from '@/components/shadcn-ui/button';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
-import { IconName } from '@/assets/icons';
-import Link from 'next/link';
 
 interface SettingsTab {
   key: string;
