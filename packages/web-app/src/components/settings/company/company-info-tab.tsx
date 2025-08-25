@@ -92,7 +92,7 @@ export const CompanyInfoTabContent = ({ companyData, isAdmin }: CompanyInfoTabPr
           </div>
           <div className='flex flex-col'>
             <label className='text-sm text-muted-foreground'>Subdomain</label>
-            <p className='text-lg font-medium text-foreground'>{companyData.subDomain} .hr</p>
+            <p className='text-lg text-primary font-medium cursor-pointer underline '>{companyData.subDomain}.hrline.com</p>
           </div>
           <div className='md:col-span-2 border-t mt-4 pt-6'>
             <h3 className='text-sm text-muted-foreground mb-1'>Company Owner</h3>
