@@ -48,6 +48,7 @@ import Talent from './talent.svg';
 import TouchId from './touchid.svg';
 import Users from './users.svg';
 import Wallet from './wallet.svg';
+import Briefcase from './briefcase.svg';
 
 const icons = {
   admin: Admin,
@@ -100,6 +101,7 @@ const icons = {
   google: Google,
   auth0: Auth0,
   infoCircle: InfoCircle,
+  briefcase : Briefcase
 };
 
 export type IconName = keyof typeof icons;
