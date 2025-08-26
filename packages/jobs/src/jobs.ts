@@ -12,6 +12,9 @@ export const runPendingJobs = async () => {
       take: 50,
     });
 
+    // Run all jobs concurrently and wait until all have finished
+    // Use Promise.all so jobs run in parallel (not one-by-one) even inside this async function
+
     await Promise.all(
       pendingJobs.map(async (job: Job) => {
         try {
