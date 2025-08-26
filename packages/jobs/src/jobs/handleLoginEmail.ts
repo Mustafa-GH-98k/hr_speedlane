@@ -6,7 +6,7 @@ import {
   markJobAsRetry,
   markJobAsRunning,
 } from '@/helpers';
-import { sgMail } from '@/sendgrid';
+// import { sgMail } from '@/sendgrid';
 
 interface SendLoginEmailPayload extends JsonObject {
   token: string;
@@ -27,15 +27,17 @@ const sendLoginEmail = async (to: string, token: string, id: number) => {
   // TODO: change from email and login link to use env vars
   const msg = {
     to,
-    from: 'alexi.akl@example.co',
+    from: 'noreply@example.co',
     templateId: process.env.SENDGRID_LOGIN_TEMPLATE,
     dynamicTemplateData: {
       login_link: `http://localhost:3000/login/${token}`,
     },
   };
+  console.log(msg);
+  
 
   try {
-    await sgMail.send(msg);
+    // await sgMail.send(msg);
     await markJobAsCompleted(id);
   } catch (error) {
     console.log(error);

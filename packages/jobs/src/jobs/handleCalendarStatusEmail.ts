@@ -6,7 +6,7 @@ import {
   markJobAsRetry,
   markJobAsRunning,
 } from '@/helpers';
-import { sgMail } from '@/sendgrid';
+// import { sgMail } from '@/sendgrid';
 
 export type CalendarStatusDetailsType = {
   calendarStatusId: number;
@@ -52,13 +52,14 @@ const sendCalendarStatusEmail = async (
 ) => {
   const msg = {
     to: email,
-    from: 'alexi.akl@example.co',
+    from: 'noreply@example.co',
     templateId: process.env.SENDGRID_CALENDAR_STATUS_TEMPLATE,
     dynamicTemplateData: payload,
   };
 
   try {
-    await sgMail.send(msg);
+    // await sgMail.send(msg);
+    console.log(msg);
     await markJobAsCompleted(id);
   } catch (error) {
     console.log(error);
