@@ -15,7 +15,7 @@ The features implemented are:
 - Refresh token functionality
 - Company details + Role based company details editing (extended to settings module)
 - Password OTP (scrapped and replaced in favor for the company details to showcase role based functionality)
-- Jobs (print the receiver magic link code to terminal in db-api)
+- Jobs (print the message sent by the Jobs in the Jobs `handleLoginEmail` service)
 
 # Usage instructions
 
